@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="280" viewBox="0 0 400 280">
+  <rect width="400" height="280" fill="#d1fae5"/>
+  <circle cx="330" cy="55" r="28" fill="#fde047" opacity="0.7"/>
+  <path d="M0 215 Q 130 190, 260 210 T 400 200 L 400 280 L 0 280 Z" fill="#78350f" opacity="0.85"/>
+  <path d="M0 232 Q 180 215, 400 238 L 400 280 L 0 280 Z" fill="#451a03"/>
+  <rect x="195" y="125" width="10" height="100" rx="4" fill="#92400e"/>
+  <path d="M200 155 C 155 145, 140 112, 172 102 C 188 97, 200 122, 200 155 Z" fill="#059669"/>
+  <path d="M200 140 C 245 130, 260 97, 228 87 C 212 82, 200 107, 200 140 Z" fill="#059669"/>
+  <path d="M200 120 C 175 85, 200 55, 220 85 C 230 102, 210 115, 200 120 Z" fill="#15803d"/>
+  <rect x="165" y="175" width="70" height="50" fill="none" stroke="#d97706" stroke-width="3" stroke-dasharray="6 4" rx="6"/>
+  <text x="200" y="260" font-family="sans-serif" font-size="16" font-weight="bold" fill="#ffffff" text-anchor="middle">Banyan</text>
+</svg>

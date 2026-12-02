@@ -1,0 +1,9 @@
+node_modules
+flask_backend
+python_backend
+mobile-expo
+uploads
+*.apk
+*.db
+documentation
+google_form_integration

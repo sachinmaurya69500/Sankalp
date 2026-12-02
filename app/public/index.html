@@ -1,0 +1,2684 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>हरित संकल्प | Harit Sankalp — वृक्षारोपण एवं संरक्षण पोर्टल</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Noto Sans Devanagari & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            emeraldRoyal: {
+              950: '#022c22',
+              900: '#064e3b',
+              800: '#065f46',
+              700: '#047857',
+              600: '#059669',
+              100: '#d1fae5',
+              50: '#ecfdf5',
+            },
+            ivory: {
+              DEFAULT: '#f8faf8',
+              warm: '#f3f6f2',
+              card: '#ffffff',
+            },
+            antiqueGold: {
+              700: '#92400e',
+              600: '#b45309',
+              500: '#d97706',
+              400: '#f59e0b',
+              200: '#fde68a',
+              100: '#fef3c7',
+              50: '#fffbeb',
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans Devanagari"', '"Plus Jakarta Sans"', 'sans-serif'],
+            display: ['"Noto Sans Devanagari"', '"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          boxShadow: {
+            soft: '0 4px 20px -2px rgba(6, 78, 59, 0.06)',
+            royal: '0 10px 30px -10px rgba(6, 78, 59, 0.14)',
+            gold: '0 8px 24px -6px rgba(180, 83, 9, 0.25)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #f8faf8;
+      color: #1e293b;
+      font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif;
+      background-image: radial-gradient(rgba(6, 78, 59, 0.035) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+
+    /* Royal Certificate Ornate Border */
+    .certificate-frame {
+      background: linear-gradient(135deg, #fffdf8 0%, #f9f3e3 100%);
+      border: 5px solid #064e3b;
+      box-shadow: inset 0 0 0 2px #d97706, inset 0 0 0 5px #064e3b, 0 16px 36px -14px rgba(6, 78, 59, 0.25);
+      position: relative;
+    }
+
+    .certificate-corner {
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      border-color: #b45309;
+      pointer-events: none;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f3f6f2;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #047857;
+      border-radius: 9999px;
+    }
+
+    /* Print Styles for Certificate */
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+      #printable-certificate-area,
+      #printable-certificate-area * {
+        visibility: visible !important;
+      }
+      #printable-certificate-area {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100vw !important;
+        height: 100vh !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        background: #ffffff !important;
+        padding: 16px !important;
+        z-index: 99999 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-enter {
+      animation: fadeSlideUp 0.25s ease-out forwards;
+    }
+
+    /* Production mobile UI polish: prevent cramped controls and text collisions. */
+    *, *::before, *::after { box-sizing: border-box; }
+    button, input, select, textarea { font: inherit; }
+    button { min-height: 40px; line-height: 1.25; white-space: normal; }
+    [data-i18n] { overflow-wrap: anywhere; }
+    .lucide { flex: 0 0 auto; }
+    #auth-controls { display: none !important; }
+    #auth-modal { background: radial-gradient(circle at 10% 10%, rgba(201,162,39,.14), transparent 45%), radial-gradient(circle at 90% 90%, rgba(6,78,59,.16), transparent 45%), rgba(6,36,22,.82); }
+    #auth-modal > div { border: 1px solid rgba(201,162,39,.45); box-shadow: 0 24px 55px -16px rgba(6,36,22,.45); }
+    #auth-modal .auth-tab { display:flex; align-items:center; justify-content:center; gap:.5rem; min-height:44px; border-radius:.75rem; font-size:.8rem; font-weight:800; color:#064e3b; cursor:pointer; }
+    #auth-modal .auth-tab.active { background:#064e3b; color:#f5e4ae; box-shadow:0 5px 14px -5px rgba(6,78,59,.5); }
+    #visitor-menu-panel { transform-origin: top right; }
+    .visitor-page-mode #workspace-unified { display: grid !important; grid-template-columns: minmax(0, 1fr); }
+    .visitor-page-mode #workspace-unified section[id^="module-"] { grid-column: 1 / -1 !important; }
+    .visitor-menu-item { width: 100%; display: flex; align-items: center; gap: .7rem; padding: .75rem; border-radius: .75rem; color: #064e3b; font-size: .78rem; font-weight: 800; text-align: left; cursor: pointer; }
+    .visitor-menu-item:hover { background: #ecfdf5; color: #022c22; }
+    .visitor-menu-item svg { width: 1rem; height: 1rem; color: #b45309; flex: 0 0 auto; }
+    #module-dashboard, #module-leaderboard { min-height: 100%; transition: box-shadow .2s ease, transform .2s ease; }
+    #module-dashboard:hover, #module-leaderboard:hover { box-shadow: 0 18px 42px -20px rgba(6, 78, 59, .35); }
+    #module-dashboard > div:first-child > div:first-child { background: linear-gradient(135deg, #f0fdf4, #ffffff); border-radius: 1rem; padding: .75rem; margin: -.25rem; }
+    #module-dashboard [id^="kpi-"] { letter-spacing: -.02em; }
+    #module-dashboard #plants-grid { scrollbar-width: thin; scrollbar-color: #047857 #ecfdf5; }
+    #module-dashboard #plants-grid article { border-radius: 1.1rem; border-color: rgba(6,78,59,.12); box-shadow: 0 5px 16px -10px rgba(6,78,59,.45); transition: transform .18s ease, box-shadow .18s ease; }
+    #module-dashboard #plants-grid article:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -14px rgba(6,78,59,.55); }
+    #module-leaderboard { overflow: hidden; }
+    #module-leaderboard .overflow-x-auto { scrollbar-width: thin; }
+    #module-leaderboard table th { white-space: nowrap; }
+    #module-leaderboard table tbody tr { transition: background-color .15s ease; }
+    #module-leaderboard table tbody tr:hover { background: #f0fdf4; }
+    #leaderboard-podium > div { border-radius: 1rem; padding: .6rem .35rem; }
+    header button, nav button { align-items: center; justify-content: center; }
+    .certificate-frame { overflow: hidden; }
+    #new-plant-modal > div, #photo-update-modal > div, #qr-modal > div { max-height: calc(100vh - 2rem); overflow-y: auto; }
+    #new-plant-form .flex.gap-2 { flex-wrap: wrap; }
+    #new-plant-form .flex.gap-2 input { min-width: 0; }
+    #new-plant-form .flex.gap-2 button { flex: 0 1 auto; }
+
+    @media (max-width: 640px) {
+      body { font-size: 14px; }
+      header .max-w-\[1440px\] > div { align-items: stretch; }
+      header .max-w-\[1440px\] > div > div { min-width: 0; }
+      header .max-w-\[1440px\] > div > div:last-child { flex-wrap: wrap; justify-content: flex-end; }
+      main { padding-left: .75rem !important; padding-right: .75rem !important; }
+      .grid { min-width: 0; }
+      .grid > * { min-width: 0; }
+      [class*="rounded-3xl"], [class*="rounded-2xl"] { overflow-wrap: anywhere; }
+      #new-plant-modal, #photo-update-modal, #qr-modal, #cert-modal { padding: .65rem; }
+      #new-plant-modal > div, #photo-update-modal > div, #qr-modal > div { max-height: calc(100vh - 1.3rem); }
+      #new-plant-form, #photo-update-modal form { padding: 1rem; }
+      #new-plant-form .flex.gap-2 { display: grid; grid-template-columns: 1fr; gap: .5rem; }
+      #new-plant-form .flex.gap-2 button { width: 100%; }
+      #new-plant-form .flex.items-center.justify-end { flex-direction: column-reverse; align-items: stretch; }
+      #new-plant-form .flex.items-center.justify-end button { width: 100%; }
+      button { min-height: 44px; }
+      .text-\[10px\], .text-\[11px\], .text-xs { line-height: 1.4; }
+      canvas { max-width: 100%; }
+      #module-dashboard, #module-leaderboard { border-radius: 1.25rem; }
+      #module-dashboard > div:first-child > div:first-child { margin: 0; padding: .65rem; }
+      #module-dashboard #plants-grid { max-height: none; overflow: visible; }
+      #module-leaderboard .overflow-x-auto { max-height: 360px; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-emeraldRoyal-700 selection:text-white">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 pointer-events-none"></div>
+
+  <div id="auth-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-emeraldRoyal-950/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-3xl bg-white shadow-2xl overflow-hidden animate-enter">
+      <div class="bg-emeraldRoyal-950 px-5 py-4 text-white flex items-center justify-between">
+        <div><h2 id="auth-title" class="text-lg font-extrabold">लॉगिन</h2><p id="auth-subtitle" class="text-xs text-emeraldRoyal-200 mt-1">अपने संकल्प खाते में प्रवेश करें</p></div>
+        <button id="auth-close-btn" onclick="closeAuthModal()" class="p-2 rounded-xl hover:bg-white/10 text-white cursor-pointer" aria-label="Close"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="auth-form" onsubmit="submitAuth(event)" class="p-5 space-y-4">
+        <div class="grid grid-cols-2 gap-1.5 bg-[#f3efe4] p-1.5 rounded-2xl border border-emeraldRoyal-900/10">
+          <button type="button" id="auth-login-tab" onclick="setAuthMode('login')" class="auth-tab active"><i data-lucide="log-in" class="w-4 h-4"></i><span>लॉगिन</span></button>
+          <button type="button" id="auth-register-tab" onclick="setAuthMode('register')" class="auth-tab"><i data-lucide="user-plus" class="w-4 h-4"></i><span>नया पंजीकरण</span></button>
+        </div>
+        <div id="auth-name-field"><label class="block text-xs font-bold text-slate-700 mb-1">पूरा नाम</label><input id="auth-name" autocomplete="name" class="w-full rounded-xl border border-slate-300 px-3 py-3 text-sm outline-none focus:ring-2 focus:ring-emerald-600" /></div>
+        <div><label class="block text-xs font-bold text-slate-700 mb-1">मोबाइल नंबर</label><input id="auth-phone" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" minlength="10" required autocomplete="tel" placeholder="10 अंकों का मोबाइल नंबर" class="w-full rounded-xl border border-slate-300 px-3 py-3 text-sm outline-none focus:ring-2 focus:ring-emerald-600" /></div>
+        <div><label class="block text-xs font-bold text-slate-700 mb-1">पासवर्ड</label><input id="auth-password" type="password" required minlength="8" autocomplete="current-password" class="w-full rounded-xl border border-slate-300 px-3 py-3 text-sm outline-none focus:ring-2 focus:ring-emerald-600" /></div>
+        <p id="auth-error" class="hidden text-xs font-semibold text-rose-600"></p>
+        <button id="auth-submit" type="submit" class="w-full rounded-xl bg-emeraldRoyal-700 hover:bg-emeraldRoyal-800 text-white font-extrabold py-3 cursor-pointer">लॉगिन करें</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TOP NAVIGATION BAR WITH TWO PRIMARY WORKSPACE MODES                  -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-emeraldRoyal-950/95 backdrop-blur-md text-white border-b border-emeraldRoyal-800 shadow-lg">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between min-h-16 py-2 gap-2.5">
+        <!-- Brand Logo & Title -->
+        <div class="flex items-center gap-2.5 flex-shrink-0">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-antiqueGold-400 to-antiqueGold-600 p-0.5 shadow-gold">
+            <div class="w-full h-full bg-emeraldRoyal-950 rounded-[10px] flex items-center justify-center">
+              <svg class="w-6 h-6 text-antiqueGold-400" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M18 31V17" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M18 22C13 22 9 18.5 9 13.5C13.5 13.5 17 16.5 18 22Z" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M18 19C23 19 27 15.5 27 10.5C22.5 10.5 19 13.5 18 19Z" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M18 15C15.5 11.5 16 7 18 5C20 7 20.5 11.5 18 15Z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                <path d="M11 31H25" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-none" data-i18n="brandTitle">
+              हरित संकल्प
+            </h1>
+            <p class="text-[11px] text-emeraldRoyal-200 mt-0.5 hidden sm:block" data-i18n="brandSub">
+              वृक्षारोपण एवं संरक्षण पोर्टल
+            </p>
+          </div>
+        </div>
+
+        <!-- Right Controls: Language Toggle, User Badge, Primary CTA -->
+        <div class="flex items-center gap-2 sm:gap-3 order-2 lg:order-3">
+          <!-- Bilingual Toggle -->
+          <div class="flex items-center bg-emeraldRoyal-900 border border-emeraldRoyal-700 rounded-full p-0.5" role="group" aria-label="Language Switch">
+            <button id="lang-hi-btn" onclick="setLanguage('hi')" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition-all bg-antiqueGold-500 text-emeraldRoyal-950 shadow-xs cursor-pointer">
+              हिन्दी
+            </button>
+            <button id="lang-en-btn" onclick="setLanguage('en')" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition-all text-emeraldRoyal-100 hover:text-white cursor-pointer">
+              English
+            </button>
+          </div>
+
+          <!-- User Profile Badge -->
+          <div class="hidden md:flex items-center gap-2 bg-emeraldRoyal-900/90 border border-emeraldRoyal-700/80 rounded-full pl-1.5 pr-3 py-1">
+            <div class="w-7 h-7 rounded-full bg-gradient-to-tr from-antiqueGold-500 to-antiqueGold-200 text-emeraldRoyal-950 font-extrabold text-[11px] flex items-center justify-center">
+              SM
+            </div>
+            <div class="leading-none">
+              <span class="text-xs font-bold text-white block" data-i18n="userName">Sachin Maurya</span>
+              <span class="text-[10px] font-mono text-antiqueGold-300">ID: HS-2026-0418</span>
+            </div>
+          </div>
+
+          <!-- Primary CTA Button -->
+          <div id="auth-controls" class="flex items-center gap-1.5">
+            <button id="auth-login-btn" onclick="openAuthModal('login')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs border border-white/20 cursor-pointer">लॉगिन</button>
+            <button id="auth-register-btn" onclick="openAuthModal('register')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-antiqueGold-500 hover:bg-antiqueGold-400 text-emeraldRoyal-950 font-extrabold text-xs cursor-pointer">रजिस्टर</button>
+            <button id="auth-user-btn" onclick="logoutVisitor()" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emeraldRoyal-700 hover:bg-emeraldRoyal-600 text-white font-bold text-xs border border-emeraldRoyal-500/50 cursor-pointer"></button>
+          </div>
+          <div class="relative">
+            <button id="visitor-menu-button" onclick="toggleVisitorMenu()" aria-label="Open application menu" class="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-emeraldRoyal-800 hover:bg-emeraldRoyal-700 text-white border border-emeraldRoyal-600 cursor-pointer">
+              <i data-lucide="menu" class="w-5 h-5"></i>
+            </button>
+            <div id="visitor-menu-panel" class="hidden absolute right-0 top-12 z-[70] w-64 rounded-2xl bg-white border border-emeraldRoyal-100 shadow-2xl p-2">
+              <p class="px-3 py-2 text-[10px] font-extrabold uppercase tracking-wider text-emeraldRoyal-700">Application Menu</p>
+              <button onclick="openVisitorPage('dashboard')" class="visitor-menu-item"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></button>
+              <button onclick="openVisitorPage('certificate')" class="visitor-menu-item"><i data-lucide="award"></i><span>My Certificate</span></button>
+              <button onclick="openVisitorPage('leaderboard')" class="visitor-menu-item"><i data-lucide="trophy"></i><span>Leaderboard</span></button>
+              <button onclick="openVisitorPage('pledge')" class="visitor-menu-item"><i data-lucide="leaf"></i><span>Sankalp Pledge</span></button>
+              <button onclick="openVisitorPage('gps')" class="visitor-menu-item"><i data-lucide="radar"></i><span>Real-Time GPS Tracking</span></button>
+              <div class="my-1 border-t border-slate-200"></div>
+              <button onclick="logoutVisitor(); toggleVisitorMenu();" class="visitor-menu-item text-rose-700 hover:bg-rose-50"><i data-lucide="log-out" class="text-rose-600"></i><span>Logout</span></button>
+            </div>
+          </div>
+          <button onclick="openNewPlantModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emeraldRoyal-700 hover:bg-emeraldRoyal-600 text-white font-extrabold text-xs border border-emeraldRoyal-500/50 transition-all active:scale-95 cursor-pointer">
+            <i data-lucide="plus" class="w-4 h-4 stroke-[2.75] text-antiqueGold-400"></i>
+            <span data-i18n="ctaNewPlant">नया पौधा जोड़ें</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Inspirational Motto Banner -->
+  <div class="bg-gradient-to-r from-emeraldRoyal-50 via-antiqueGold-50 to-emeraldRoyal-50 border-b border-emeraldRoyal-900/10">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 py-2 flex flex-col sm:flex-row items-center justify-between gap-1.5 text-center sm:text-left">
+      <div class="flex items-center gap-2 text-emeraldRoyal-950 font-bold text-xs sm:text-sm">
+        <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emeraldRoyal-900 text-antiqueGold-400 text-[10px]">🌿</span>
+        <span>“इनसे प्राणों के रिश्ते हैं, पेड़ नहीं फरिश्ते हैं”</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- WORKSPACE 1: UNIFIED COMMAND FRAME ("समेकित फ़्रेम" — ALL 4 TOGETHER) -->
+  <!-- ===================================================================== -->
+  <main id="workspace-unified" class="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 space-y-5 animate-enter">
+
+    <!-- Unified 4-Panel Command Grid:
+         Row 1: [मेरा डैशबोर्ड (7 cols)] + [लीडरबोर्ड (5 cols)]
+         Row 2: [प्रशस्ति पत्र (7 cols)] + [संकल्प प्रतिज्ञा (5 cols)]
+         All 4 core modules stay visible & interactive in one cohesive frame! -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
+
+      <!-- ================================================================= -->
+      <!-- MODULE 1: मेरा डैशबोर्ड (MY DASHBOARD)                              -->
+      <!-- ================================================================= -->
+      <section id="module-dashboard" aria-label="My Dashboard" class="xl:col-span-7 bg-white rounded-3xl border border-emeraldRoyal-900/10 shadow-royal p-4 sm:p-5 flex flex-col justify-between space-y-4">
+        <div class="space-y-4">
+          <!-- Module Header -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-emeraldRoyal-900 text-antiqueGold-400 flex items-center justify-center shadow-xs">
+                <i data-lucide="sprout" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h2 class="text-base sm:text-lg font-extrabold text-emeraldRoyal-950 leading-tight" data-i18n="modDashTitle">
+                  मेरा डैशबोर्ड (My Dashboard)
+                </h2>
+                <p class="text-[11px] text-slate-500" data-i18n="modDashSub">
+                  रोपित पौधे, स्वास्थ्य स्थिति, फोटो अपडेट एवं QR टैग
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button onclick="switchWorkspace('gps')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emeraldRoyal-50 hover:bg-emeraldRoyal-100 text-emeraldRoyal-900 font-bold text-[11px] border border-emeraldRoyal-200 transition-all cursor-pointer">
+                <i data-lucide="navigation" class="w-3.5 h-3.5 text-emeraldRoyal-700"></i>
+                <span data-i18n="btnOpenGps">GPS ट्रैकर</span>
+              </button>
+              <button onclick="openNewPlantModal()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-gradient-to-r from-antiqueGold-500 to-antiqueGold-600 text-emeraldRoyal-950 font-extrabold text-[11px] shadow-xs transition-all cursor-pointer">
+                <i data-lucide="plus" class="w-3.5 h-3.5 stroke-[2.8]"></i>
+                <span data-i18n="ctaNewPlant">नया पौधा जोड़ें</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Compact 4-Metric KPI Strip inside My Dashboard -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div class="rounded-2xl bg-emeraldRoyal-50/80 border border-emeraldRoyal-200/70 p-3">
+              <span class="text-[11px] font-bold text-emeraldRoyal-800 block" data-i18n="kpiSaplingsLabel">रोपित पौधे</span>
+              <div class="flex items-baseline justify-between mt-1">
+                <span id="kpi-saplings-count" class="text-xl sm:text-2xl font-extrabold text-emeraldRoyal-950">14</span>
+                <span class="text-[10px] font-bold text-emeraldRoyal-700 bg-white px-1.5 py-0.5 rounded-md border border-emeraldRoyal-200" data-i18n="kpiSaplingsBadge">+2 माह</span>
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-emerald-50/70 border border-emerald-200/70 p-3">
+              <span class="text-[11px] font-bold text-emerald-800 block" data-i18n="kpiSurvivalLabel">जीवित दर</span>
+              <div class="flex items-baseline justify-between mt-1">
+                <span id="kpi-survival-rate" class="text-xl sm:text-2xl font-extrabold text-emerald-950">100%</span>
+                <span class="text-[10px] font-bold text-emerald-700 bg-white px-1.5 py-0.5 rounded-md border border-emerald-200" data-i18n="kpiSurvivalBadge">स्वस्थ</span>
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-emeraldRoyal-950 text-white border border-antiqueGold-500/40 p-3">
+              <span class="text-[11px] font-bold text-emeraldRoyal-200 block" data-i18n="kpiRankLabel">रैंक</span>
+              <div class="flex items-baseline justify-between mt-1">
+                <span id="kpi-user-rank" class="text-xl sm:text-2xl font-extrabold text-antiqueGold-400">#4</span>
+                <span class="text-[10px] font-extrabold text-emeraldRoyal-950 bg-antiqueGold-400 px-1.5 py-0.5 rounded-md">Top 2%</span>
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-antiqueGold-50/90 border border-antiqueGold-300/80 p-3">
+              <span class="text-[11px] font-bold text-antiqueGold-700 block" data-i18n="kpiPointsLabel">संकल्प स्कोर</span>
+              <div class="flex items-baseline justify-between mt-1">
+                <span id="kpi-green-points" class="text-xl sm:text-2xl font-extrabold text-antiqueGold-700">1,450</span>
+                <span class="text-[10px] font-bold text-antiqueGold-700">pts</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Filter Pills for Sapling Cards -->
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-slate-600" data-i18n="saplingsListLabel">पंजीकृत पौधे (Tap to Update Photo / QR)</span>
+            <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+              <button onclick="filterPlants('all')" id="filter-all" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emeraldRoyal-900 text-white cursor-pointer">सभी (4)</button>
+              <button onclick="filterPlants('care_due')" id="filter-care_due" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:bg-white cursor-pointer">सिंचाई (1)</button>
+              <button onclick="filterPlants('thriving')" id="filter-thriving" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:bg-white cursor-pointer">स्वस्थ (3)</button>
+            </div>
+          </div>
+
+          <!-- Interactive Sapling Cards Grid -->
+          <div id="plants-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 max-h-[430px] overflow-y-auto pr-1">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- MODULE 2: लीडरबोर्ड (LEADERBOARD)                                   -->
+      <!-- ================================================================= -->
+      <section id="module-leaderboard" aria-label="Leaderboard" class="hidden xl:col-span-5 bg-white rounded-3xl border border-emeraldRoyal-900/10 shadow-royal overflow-hidden flex flex-col justify-between">
+        <div>
+          <!-- Header -->
+          <div class="p-4 sm:p-5 bg-gradient-to-r from-emeraldRoyal-950 via-emeraldRoyal-900 to-emeraldRoyal-950 text-white border-b border-antiqueGold-500/30">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-xl bg-antiqueGold-500/20 text-antiqueGold-400 border border-antiqueGold-400/40 flex items-center justify-center">
+                  <i data-lucide="trophy" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <h2 class="text-base sm:text-lg font-extrabold text-white leading-tight" data-i18n="lbTitle">
+                    लीडरबोर्ड (Leaderboard)
+                  </h2>
+                  <p class="text-[11px] text-emeraldRoyal-200" data-i18n="lbSubtitle">
+                    शीर्ष हरित रक्षक एवं लाइव रैंक तुलना
+                  </p>
+                </div>
+              </div>
+              <span id="lb-live-rank-pill" class="px-2.5 py-1 rounded-full bg-antiqueGold-400 text-emeraldRoyal-950 font-extrabold text-xs">
+                Rank #4
+              </span>
+            </div>
+
+            <!-- Timeframe Filter + Search -->
+            <div class="flex flex-col sm:flex-row gap-2">
+              <div class="inline-flex bg-emeraldRoyal-950/90 p-1 rounded-xl border border-emeraldRoyal-700 flex-shrink-0">
+                <button onclick="setLeaderboardPeriod('week')" id="lb-period-week" class="lb-period-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-emeraldRoyal-200 hover:text-white cursor-pointer" data-i18n="lbWeek">
+                  इस सप्ताह
+                </button>
+                <button onclick="setLeaderboardPeriod('month')" id="lb-period-month" class="lb-period-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-emeraldRoyal-200 hover:text-white cursor-pointer" data-i18n="lbMonth">
+                  इस माह
+                </button>
+                <button onclick="setLeaderboardPeriod('all')" id="lb-period-all" class="lb-period-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-antiqueGold-500 text-emeraldRoyal-950 cursor-pointer" data-i18n="lbAllTime">
+                  कुल शीर्ष
+                </button>
+              </div>
+
+              <div class="relative flex-1">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-emeraldRoyal-300 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input id="lb-search-input" type="text" oninput="renderLeaderboard()" placeholder="नाम, शहर या ID खोजें..." class="w-full pl-8 pr-2.5 py-1.5 rounded-xl bg-emeraldRoyal-950/80 border border-emeraldRoyal-700 text-xs text-white placeholder-emeraldRoyal-300/70 focus:outline-none focus:border-antiqueGold-400" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Compact Top 3 Strip -->
+          <div id="leaderboard-podium" class="grid grid-cols-3 gap-2 p-3 bg-ivory-warm/80 border-b border-slate-200/70">
+            <!-- Rendered by JS -->
+          </div>
+
+          <!-- Live Rank Comparison Banner -->
+          <div id="user-rank-callout" class="px-4 py-2.5 bg-antiqueGold-50 border-b border-antiqueGold-200/80 flex items-center justify-between gap-2 text-xs">
+            <!-- Rendered by JS -->
+          </div>
+
+          <!-- Contributors List Table -->
+          <div class="overflow-x-auto max-h-[300px] overflow-y-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="sticky top-0 bg-slate-50 z-10">
+                <tr class="border-b border-slate-200 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+                  <th class="py-2.5 pl-4 pr-2" data-i18n="thRank">रैंक</th>
+                  <th class="py-2.5 px-2" data-i18n="thVolunteer">स्वयंसेवक</th>
+                  <th class="py-2.5 px-2 text-right cursor-pointer hover:text-emeraldRoyal-900" onclick="sortLeaderboardBy('saplings')" data-i18n="thSaplings">पौधे</th>
+                  <th class="py-2.5 pl-2 pr-4 text-right cursor-pointer hover:text-emeraldRoyal-900" onclick="sortLeaderboardBy('points')" data-i18n="thPoints">अंक</th>
+                </tr>
+              </thead>
+              <tbody id="leaderboard-tbody" class="divide-y divide-slate-100 text-xs">
+                <!-- Rendered by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- MODULE 3: प्रशस्ति पत्र (ROYAL CERTIFICATE)                        -->
+      <!-- ================================================================= -->
+      <section id="module-certificate" aria-label="Royal Certificate" class="hidden xl:col-span-7 bg-white rounded-3xl border border-antiqueGold-400/50 shadow-royal p-4 sm:p-5 flex flex-col justify-between space-y-4">
+        <div class="space-y-3.5">
+          <!-- Header & Quick Customization Inputs -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-antiqueGold-100 text-antiqueGold-700 border border-antiqueGold-300 flex items-center justify-center">
+                <i data-lucide="award" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h2 class="text-base sm:text-lg font-extrabold text-emeraldRoyal-950 leading-tight" data-i18n="certSectionTitle">
+                  प्रशस्ति पत्र (Certificate)
+                </h2>
+                <p class="text-[11px] text-slate-500" data-i18n="certSectionSub">
+                  नाम, रोपण तिथि व स्थान भरें — तुरंत अपडेट व प्रिंट/PDF करें
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button onclick="openCertModal()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emeraldRoyal-50 hover:bg-emeraldRoyal-100 text-emeraldRoyal-900 font-bold text-xs border border-emeraldRoyal-200 cursor-pointer">
+                <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+                <span data-i18n="btnFullPreview">बड़ा दृश्य</span>
+              </button>
+              <button onclick="printCertificate()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emeraldRoyal-900 hover:bg-emeraldRoyal-800 text-white font-bold text-xs shadow cursor-pointer">
+                <i data-lucide="printer" class="w-3.5 h-3.5 text-antiqueGold-400"></i>
+                <span data-i18n="btnPrintCert">प्रिंट / PDF</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Live Certificate Customizer Inputs -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-ivory-warm p-3 rounded-2xl border border-antiqueGold-300/60">
+            <div>
+              <label for="cert-input-name" class="block text-[10px] font-extrabold text-emeraldRoyal-900 mb-1" data-i18n="certInputNameLabel">
+                प्राप्तकर्ता का नाम
+              </label>
+              <input id="cert-input-name" type="text" value="Sachin Maurya (सचिन मौर्य)" oninput="syncCertificateFields()" class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 focus:border-emeraldRoyal-700 outline-none text-xs font-bold text-emeraldRoyal-950" />
+            </div>
+            <div>
+              <label for="cert-input-date" class="block text-[10px] font-extrabold text-emeraldRoyal-900 mb-1" data-i18n="certInputDateLabel">
+                वृक्षारोपण तिथि
+              </label>
+              <input id="cert-input-date" type="text" value="02 दिसम्बर 2026" oninput="syncCertificateFields()" class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 focus:border-emeraldRoyal-700 outline-none text-xs font-semibold text-slate-800" />
+            </div>
+            <div>
+              <label for="cert-input-location" class="block text-[10px] font-extrabold text-emeraldRoyal-900 mb-1" data-i18n="certInputLocLabel">
+                स्थान (Location)
+              </label>
+              <input id="cert-input-location" type="text" value="हरिद्वार, भारत" oninput="syncCertificateFields()" class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 focus:border-emeraldRoyal-700 outline-none text-xs font-semibold text-slate-800" />
+            </div>
+          </div>
+
+          <!-- Royal Emerald & Antique Gold Certificate Preview -->
+          <div class="certificate-frame rounded-2xl p-4 sm:p-6 text-center select-none">
+            <div class="certificate-corner top-2.5 left-2.5 border-t-2 border-l-2 rounded-tl-md"></div>
+            <div class="certificate-corner top-2.5 right-2.5 border-t-2 border-r-2 rounded-tr-md"></div>
+            <div class="certificate-corner bottom-2.5 left-2.5 border-b-2 border-l-2 rounded-bl-md"></div>
+            <div class="certificate-corner bottom-2.5 right-2.5 border-b-2 border-r-2 rounded-br-md"></div>
+
+            <div class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-emeraldRoyal-900 text-antiqueGold-400 border border-antiqueGold-500 shadow mb-1">
+              <i data-lucide="trees" class="w-4 h-4"></i>
+            </div>
+
+            <p class="text-[10px] font-bold tracking-widest uppercase text-antiqueGold-700">
+              हरित संकल्प • वृक्षारोपण एवं संरक्षण सम्मान
+            </p>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-emeraldRoyal-950 mt-0.5">
+              प्रशस्ति पत्र
+            </h3>
+            <div class="w-28 h-0.5 bg-gradient-to-r from-transparent via-antiqueGold-500 to-transparent mx-auto my-1.5"></div>
+
+            <p class="text-[11px] text-slate-600">यह प्रमाणित किया जाता है कि</p>
+            <p id="cert-display-name" class="text-lg sm:text-xl font-extrabold text-emeraldRoyal-900 mt-0.5 border-b border-dashed border-antiqueGold-500 inline-block px-5 pb-0.5">
+              Sachin Maurya (सचिन मौर्य)
+            </p>
+
+            <p class="text-xs text-slate-700 max-w-lg mx-auto mt-2 leading-relaxed">
+              ने वृक्षारोपण एवं उसके संरक्षण के पुनीत कार्य में अपना अमूल्य योगदान देकर हमारी धरती और भावी पीढ़ियों के उज्ज्वल भविष्य को संवारा है।
+            </p>
+
+            <!-- Exact Required Hindi Quote -->
+            <div class="my-3 py-2 px-4 rounded-xl bg-emeraldRoyal-900 text-antiqueGold-300 border border-antiqueGold-500 inline-block shadow-xs">
+              <p class="text-sm sm:text-base font-extrabold tracking-wide">
+                “इनसे प्राणों के रिश्ते हैं, पेड़ नहीं फरिश्ते हैं”
+              </p>
+            </div>
+
+            <!-- Planting Date, Location & Sapling Count Metadata -->
+            <div class="grid grid-cols-3 gap-2 text-[11px] text-slate-700 mt-2 pt-2.5 border-t border-antiqueGold-400/40 text-left">
+              <div>
+                <span class="text-slate-500 text-[10px] block">वृक्षारोपण तिथि:</span>
+                <strong id="cert-display-date" class="text-emeraldRoyal-900">02 दिसम्बर 2026</strong>
+              </div>
+              <div class="text-center">
+                <span class="text-slate-500 text-[10px] block">कुल रोपित पौधे:</span>
+                <strong id="cert-saplings-count" class="text-emeraldRoyal-900">14 पौधे (100% जीवित)</strong>
+              </div>
+              <div class="text-right">
+                <span class="text-slate-500 text-[10px] block">स्थान:</span>
+                <strong id="cert-display-location" class="text-emeraldRoyal-900">हरिद्वार, भारत</strong>
+              </div>
+            </div>
+
+            <!-- Signature & Gold Seal -->
+            <div class="flex items-end justify-between mt-3.5 pt-1">
+              <div class="text-left">
+                <div class="w-20 border-b border-slate-400 mb-0.5"></div>
+                <span class="text-[10px] font-bold text-slate-600">हस्ताक्षर</span>
+              </div>
+
+              <div class="w-11 h-11 rounded-full bg-gradient-to-br from-antiqueGold-300 via-antiqueGold-500 to-antiqueGold-700 p-0.5 shadow-xs flex items-center justify-center">
+                <div class="w-full h-full rounded-full border border-dashed border-ivory flex flex-col items-center justify-center text-[7px] font-extrabold text-emeraldRoyal-950 leading-tight">
+                  <span>सत्यापित</span>
+                  <span>हरित रक्षक</span>
+                </div>
+              </div>
+
+              <div class="text-right">
+                <div class="w-20 border-b border-slate-400 mb-0.5 ml-auto"></div>
+                <span class="text-[10px] font-bold text-slate-600">प्रमाण-पत्र: HS-0418</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- MODULE 4: संकल्प प्रतिज्ञा (SANKALP PLEDGE)                        -->
+      <!-- ================================================================= -->
+      <section id="module-pledges" aria-label="Sankalp Pledge" class="hidden xl:col-span-5 bg-white rounded-3xl border border-emeraldRoyal-900/10 shadow-royal p-4 sm:p-5 flex flex-col justify-between space-y-3">
+        <div>
+          <div class="flex items-start justify-between gap-2 pb-3 border-b border-slate-100">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-emeraldRoyal-50 text-emeraldRoyal-800 border border-emeraldRoyal-200 flex items-center justify-center">
+                <i data-lucide="leaf" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h2 class="text-base sm:text-lg font-extrabold text-emeraldRoyal-950 leading-tight" data-i18n="pledgeTitle">
+                  संकल्प प्रतिज्ञा (6 संकल्प)
+                </h2>
+                <p class="text-[11px] text-slate-500" data-i18n="pledgeSub">
+                  प्रत्येक सक्रिय संकल्प पर +25 अंक — सीधे स्कोर व रैंक बदलता है
+                </p>
+              </div>
+            </div>
+            <span id="pledge-badge-count" class="text-xs font-extrabold text-emeraldRoyal-900 bg-antiqueGold-100 border border-antiqueGold-300 px-2.5 py-1 rounded-xl">
+              6/6
+            </span>
+          </div>
+
+          <!-- Progress bar -->
+          <div class="w-full bg-slate-100 rounded-full h-2 my-3 overflow-hidden">
+            <div id="pledge-progress-bar" class="bg-gradient-to-r from-emeraldRoyal-700 to-antiqueGold-500 h-full rounded-full transition-all duration-300" style="width: 100%"></div>
+          </div>
+
+          <!-- 6 Interactive Pledge Checkboxes -->
+          <div id="pledge-list" class="space-y-2">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Bottom Action -->
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+          <p class="text-[11px] font-semibold text-emeraldRoyal-900 leading-snug" data-i18n="pledgeFooterNote">
+            संकल्प दुनिया की सबसे बड़ी शक्ति है।
+          </p>
+          <button onclick="reaffirmAllPledges()" class="flex-shrink-0 inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-emeraldRoyal-900 hover:bg-emeraldRoyal-800 text-white font-bold text-xs shadow cursor-pointer">
+            <i data-lucide="check-check" class="w-3.5 h-3.5 text-antiqueGold-400"></i>
+            <span data-i18n="btnReaffirm">सभी पुष्ट करें</span>
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- WORKSPACE 2: REAL-TIME GPS TRACKING SYSTEM ("रियल-टाइम GPS ट्रैकिंग")  -->
+  <!-- ===================================================================== -->
+  <section id="workspace-gps" aria-label="Real-Time GPS Tracking System" class="hidden flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 space-y-5 animate-enter">
+
+    <!-- GPS Top Control Bar -->
+    <div class="bg-gradient-to-r from-emeraldRoyal-950 via-emeraldRoyal-900 to-emeraldRoyal-950 text-white rounded-3xl p-4 sm:p-6 border border-antiqueGold-500/40 shadow-royal flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emeraldRoyal-800/90 border border-emerald-400/30 text-[11px] font-bold text-emerald-300 mb-1.5">
+          <span id="gps-live-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          <span id="gps-status-label" data-i18n="gpsActiveBadge">लाइव GPS सिग्नल सक्रिय • उच्च परिशुद्धता</span>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white" data-i18n="gpsTitle">
+          रियल-टाइम GPS ट्रैकिंग सिस्टम (Live Plantation Radar)
+        </h2>
+        <p class="text-xs text-emeraldRoyal-200 mt-0.5" data-i18n="gpsSubtitle">
+          चलते हुए लाइव निर्देशांक, ब्रेडक्रंब पथ, पौधों के जियो-पिन और लक्ष्य दूरी देखें — एक क्लिक में जियोटैग पौधा सहेजें
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button onclick="toggleLiveGpsTracking()" id="gps-toggle-btn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-emeraldRoyal-950 font-extrabold text-xs shadow transition-all cursor-pointer">
+          <i data-lucide="pause-circle" id="gps-toggle-icon" class="w-4 h-4"></i>
+          <span id="gps-toggle-text" data-i18n="btnPauseGps">ट्रैकिंग रोकें (Pause)</span>
+        </button>
+
+        <button onclick="recenterGpsOnUser()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emeraldRoyal-800 hover:bg-emeraldRoyal-700 text-white font-bold text-xs border border-emeraldRoyal-600 cursor-pointer">
+          <i data-lucide="crosshair" class="w-4 h-4 text-antiqueGold-400"></i>
+          <span data-i18n="btnCenterGps">केंद्रित करें</span>
+        </button>
+
+        <button onclick="switchWorkspace('unified')" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-antiqueGold-500/20 hover:bg-antiqueGold-500/30 text-antiqueGold-300 font-bold text-xs border border-antiqueGold-400/40 cursor-pointer">
+          <i data-lucide="layout-grid" class="w-4 h-4"></i>
+          <span data-i18n="btnBackUnified">समेकित फ़्रेम</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main GPS Grid: Interactive Live Map Canvas (7 cols) + Telemetry & Quick Log (5 cols) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- Left (7 cols): Interactive Live GPS Map / Radar Canvas -->
+      <div class="lg:col-span-7 bg-white rounded-3xl border border-emeraldRoyal-900/10 shadow-royal p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <i data-lucide="map" class="w-4 h-4 text-emeraldRoyal-700"></i>
+            <h3 class="text-sm sm:text-base font-extrabold text-emeraldRoyal-950" data-i18n="gpsMapHeading">
+              लाइव जियो-मैप एवं ब्रेडक्रंब ट्रेल
+            </h3>
+          </div>
+
+          <!-- Target Sapling Selector for Distance Calculation -->
+          <div class="flex items-center gap-2 text-xs">
+            <label for="gps-target-select" class="font-bold text-slate-600" data-i18n="labelTargetSapling">लक्ष्य पौधा:</label>
+            <select id="gps-target-select" onchange="renderGpsMapAndStats()" class="px-2.5 py-1.5 rounded-xl border border-emeraldRoyal-200 bg-emeraldRoyal-50/70 font-bold text-emeraldRoyal-900 text-xs outline-none">
+              <!-- Populated dynamically from userPlants -->
+            </select>
+          </div>
+        </div>
+
+        <!-- Responsive Canvas Container -->
+        <div class="relative w-full h-[380px] sm:h-[430px] rounded-2xl overflow-hidden border-2 border-emeraldRoyal-900/20 bg-[#e9f3ec]">
+          <div id="leaflet-gps-map" class="w-full h-full block"></div>
+
+          <!-- Top-Left Floating Coordinates Overlay -->
+          <div class="absolute top-3 left-3 bg-emeraldRoyal-950/90 backdrop-blur-xs text-white px-3.5 py-2 rounded-2xl border border-antiqueGold-400/40 shadow-lg text-xs font-mono">
+            <div class="text-[10px] text-antiqueGold-300 font-sans font-bold uppercase">Live Coordinates</div>
+            <div id="gps-overlay-coords" class="font-bold mt-0.5">29.9465° N, 78.1655° E</div>
+          </div>
+
+          <!-- Top-Right Target Distance Badge -->
+          <div class="absolute top-3 right-3 bg-white/95 backdrop-blur-xs text-emeraldRoyal-950 px-3.5 py-2 rounded-2xl border border-emeraldRoyal-200 shadow-md text-xs text-right">
+            <span class="text-[10px] font-bold text-slate-500 block" data-i18n="gpsDistLabel">लक्ष्य पौधे से दूरी</span>
+            <strong id="gps-distance-readout" class="text-sm font-extrabold text-emeraldRoyal-800 font-mono">115 m</strong>
+          </div>
+
+          <!-- Bottom Legend Strip -->
+          <div class="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 bg-white/90 backdrop-blur-xs px-3 py-2 rounded-xl border border-slate-200/80 text-[11px] font-bold text-slate-700">
+            <div class="flex items-center gap-3">
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-full bg-blue-600 ring-2 ring-blue-300 inline-block"></span>
+                <span data-i18n="legendUser">आपकी वर्तमान स्थिति</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-full bg-emerald-600 inline-block"></span>
+                <span data-i18n="legendPlants">रोपित पौधे (Geofence)</span>
+              </span>
+            </div>
+            <span class="text-emeraldRoyal-900 font-mono" id="gps-breadcrumbs-count">Trail: 12 pts</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right (5 cols): Telemetry Cards + One-Click "Capture GPS & Save Sapling" -->
+      <div class="lg:col-span-5 space-y-4">
+
+        <!-- 4 Live Telemetry Readouts -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-white rounded-2xl p-3.5 border border-emeraldRoyal-900/10 shadow-soft">
+            <span class="text-[11px] font-bold text-slate-500 block" data-i18n="teleLatLng">अक्षांश / देशांतर</span>
+            <p id="tele-coords-val" class="text-xs sm:text-sm font-mono font-extrabold text-emeraldRoyal-950 mt-1">29.9465°N, 78.1655°E</p>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 border border-emeraldRoyal-900/10 shadow-soft">
+            <span class="text-[11px] font-bold text-slate-500 block" data-i18n="teleAccuracy">GPS सटीकता (Accuracy)</span>
+            <p id="tele-accuracy-val" class="text-sm sm:text-base font-mono font-extrabold text-emerald-700 mt-1">± 2.4 m</p>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 border border-emeraldRoyal-900/10 shadow-soft">
+            <span class="text-[11px] font-bold text-slate-500 block" data-i18n="teleSpeedHeading">गति एवं दिशा</span>
+            <p id="tele-speed-val" class="text-xs sm:text-sm font-mono font-extrabold text-emeraldRoyal-900 mt-1">3.2 km/h • NE 42°</p>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 border border-antiqueGold-300/80 shadow-soft">
+            <span class="text-[11px] font-bold text-antiqueGold-700 block" data-i18n="teleZone">जियो-ज़ोन (Geofence)</span>
+            <p id="tele-zone-val" class="text-xs sm:text-sm font-extrabold text-emeraldRoyal-950 mt-1">हरित वाटिका जोन-A</p>
+          </div>
+        </div>
+
+        <!-- One-Click "Capture GPS & Save Sapling" Card -->
+        <div class="bg-white rounded-3xl p-5 border-2 border-antiqueGold-400/60 shadow-royal space-y-3.5">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-antiqueGold-400 to-antiqueGold-600 text-emeraldRoyal-950 flex items-center justify-center shadow-xs">
+              <i data-lucide="map-pin-plus" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="text-base font-extrabold text-emeraldRoyal-950" data-i18n="quickGpsCaptureTitle">
+                तत्काल GPS कैप्चर व पौधा सहेजें
+              </h3>
+              <p class="text-[11px] text-slate-500" data-i18n="quickGpsCaptureSub">
+                वर्तमान लाइव GPS निर्देशांक के साथ सीधा डैशबोर्ड में दर्ज करें (+100 अंक)
+              </p>
+            </div>
+          </div>
+
+          <div>
+            <label for="gps-quick-species" class="block text-xs font-bold text-slate-700 mb-1" data-i18n="labelSpecies">
+              पौधे की प्रजाति चुनें
+            </label>
+            <select id="gps-quick-species" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-emeraldRoyal-700 outline-none text-xs sm:text-sm font-bold text-emeraldRoyal-950 bg-white">
+              <option value="पीपल (Sacred Peepal)">पीपल (Sacred Peepal)</option>
+              <option value="बरगद (Banyan Tree)">बरगद (Banyan Tree)</option>
+              <option value="नीम (Sacred Neem)">नीम (Sacred Neem)</option>
+              <option value="आंवला (Indian Gooseberry)">आंवला (Indian Gooseberry)</option>
+              <option value="बेलपत्र (Belpatra)">बेलपत्र (Belpatra)</option>
+              <option value="अशोक (Ashoka)">अशोक (Ashoka)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="gps-quick-site" class="block text-xs font-bold text-slate-700 mb-1" data-i18n="labelLocation">
+              साइट / उपवन का नाम
+            </label>
+            <input id="gps-quick-site" type="text" value="हरित वाटिका, सेक्टर-4, हरिद्वार" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-emeraldRoyal-700 outline-none text-xs sm:text-sm font-semibold text-slate-800" />
+          </div>
+
+          <div>
+            <label for="gps-quick-photo" class="block text-xs font-bold text-slate-700 mb-1">रोपण की वास्तविक फोटो *</label>
+            <input id="gps-quick-photo" type="file" accept="image/*" class="w-full text-xs rounded-xl border border-slate-300 p-2 bg-white" />
+          </div>
+
+          <button onclick="captureGpsAndSaveSapling()" class="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-gradient-to-r from-emeraldRoyal-900 to-emeraldRoyal-800 hover:from-emeraldRoyal-800 hover:to-emeraldRoyal-700 text-white font-extrabold text-xs sm:text-sm shadow-royal border border-antiqueGold-400/50 transition-all active:scale-98 cursor-pointer">
+            <i data-lucide="locate-fixed" class="w-4 h-4 text-antiqueGold-400"></i>
+            <span data-i18n="btnCaptureGpsSave">Capture GPS & Save Sapling (+100 pts)</span>
+          </button>
+        </div>
+
+        <!-- Live Breadcrumb / Geotag Log -->
+        <div class="bg-white rounded-2xl p-4 border border-emeraldRoyal-900/10 shadow-soft">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-extrabold text-emeraldRoyal-950" data-i18n="gpsLogTitle">लाइव GPS ट्रेल लॉग</span>
+            <span class="text-[10px] font-mono text-emeraldRoyal-700 bg-emeraldRoyal-50 px-2 py-0.5 rounded-full">Auto-Sync</span>
+          </div>
+          <div id="gps-trail-log" class="space-y-1.5 max-h-32 overflow-y-auto text-[11px] font-mono text-slate-600 pr-1">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Clean Footer -->
+  <footer class="bg-emeraldRoyal-950 text-emeraldRoyal-200 border-t border-emeraldRoyal-800 mt-auto">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-antiqueGold-400"></span>
+        <span class="font-bold text-white" data-i18n="brandTitle">हरित संकल्प</span>
+        <span>•</span>
+        <span data-i18n="brandSub">वृक्षारोपण एवं संरक्षण पोर्टल</span>
+      </div>
+      <div class="text-antiqueGold-300 font-semibold" data-i18n="footerQuote">
+        “इनसे प्राणों के रिश्ते हैं, पेड़ नहीं फरिश्ते हैं”
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: Update Growth Photo Modal                                    -->
+  <!-- ===================================================================== -->
+  <div id="photo-update-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-emeraldRoyal-950/75 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-antiqueGold-400/50 overflow-hidden animate-enter">
+      <div class="bg-emeraldRoyal-900 text-white px-6 py-4 flex items-center justify-between border-b border-antiqueGold-500/40">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="camera" class="w-5 h-5 text-antiqueGold-400"></i>
+          <div>
+            <h3 class="font-extrabold text-base" data-i18n="modalPhotoTitle">पौधे की नई फोटो अपडेट करें</h3>
+            <p id="photo-modal-subtitle" class="text-xs text-emeraldRoyal-200 font-mono">HS-PL-1042 • पीपल (Peepal)</p>
+          </div>
+        </div>
+        <button onclick="closeModal('photo-update-modal')" class="p-1.5 rounded-lg hover:bg-white/10 text-emeraldRoyal-200 hover:text-white cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="photo-update-form" onsubmit="handlePhotoUpdateSubmit(event)" class="p-6 space-y-4">
+        <input type="hidden" id="update-plant-id" />
+
+        <!-- Photo Upload Box -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5" data-i18n="labelUploadPhoto">
+            पौधे की वर्तमान फोटो चुनें या अपलोड करें
+          </label>
+          <label for="update-photo-input" class="flex flex-col items-center justify-center w-full h-40 border-2 border-dashed border-emeraldRoyal-600/40 hover:border-emeraldRoyal-700 rounded-2xl bg-emeraldRoyal-50/50 cursor-pointer transition-all overflow-hidden relative group">
+            <img id="update-photo-preview" src="" alt="Preview" class="hidden w-full h-full object-cover" />
+            <div id="update-photo-placeholder" class="flex flex-col items-center text-center p-4">
+              <div class="w-10 h-10 rounded-full bg-emeraldRoyal-100 text-emeraldRoyal-800 flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
+                <i data-lucide="image-plus" class="w-5 h-5"></i>
+              </div>
+              <p class="text-xs font-bold text-emeraldRoyal-900" data-i18n="uploadHint">फोटो अपलोड करने के लिए क्लिक करें</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">JPG, PNG • +40 संकल्प अंक अर्जित करें</p>
+            </div>
+          </label>
+          <input id="update-photo-input" type="file" accept="image/*" class="hidden" onchange="previewSelectedImage(event, 'update-photo-preview', 'update-photo-placeholder')" />
+        </div>
+
+        <!-- Auto-Geotagging Strip -->
+        <div class="bg-ivory-warm border border-antiqueGold-300/70 rounded-xl p-3 flex items-center justify-between text-xs">
+          <div class="flex items-center gap-2 text-emeraldRoyal-900 font-semibold">
+            <i data-lucide="map-pin" class="w-4 h-4 text-antiqueGold-600 flex-shrink-0"></i>
+            <span id="update-geotag-text">GPS: 29.9457° N, 78.1642° E (सत्यापित)</span>
+          </div>
+          <span class="text-[11px] font-mono text-slate-600">02 Dec 2026</span>
+        </div>
+
+        <!-- Care Status Radio Pills -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5" data-i18n="labelCareStatus">
+            आज की देखभाल एवं स्वास्थ्य स्थिति
+          </label>
+          <div class="grid grid-cols-3 gap-2">
+            <label class="cursor-pointer">
+              <input type="radio" name="careType" value="सिंचाई की गई (Watered)" checked class="peer sr-only" />
+              <div class="p-2.5 rounded-xl border border-slate-200 peer-checked:border-emeraldRoyal-700 peer-checked:bg-emeraldRoyal-50 text-center text-xs font-bold text-slate-700 peer-checked:text-emeraldRoyal-900 transition-all">
+                💧 सिंचाई की गई
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="careType" value="खाद व निराई (Nurtured)" class="peer sr-only" />
+              <div class="p-2.5 rounded-xl border border-slate-200 peer-checked:border-emeraldRoyal-700 peer-checked:bg-emeraldRoyal-50 text-center text-xs font-bold text-slate-700 peer-checked:text-emeraldRoyal-900 transition-all">
+                🌱 खाद व निराई
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="careType" value="सुरक्षा घेरा (Protected)" class="peer sr-only" />
+              <div class="p-2.5 rounded-xl border border-slate-200 peer-checked:border-emeraldRoyal-700 peer-checked:bg-emeraldRoyal-50 text-center text-xs font-bold text-slate-700 peer-checked:text-emeraldRoyal-900 transition-all">
+                🛡️ सुरक्षा घेरा
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Care Note -->
+        <div>
+          <label for="update-care-note" class="block text-xs font-bold text-slate-700 mb-1" data-i18n="labelCareNote">
+            टिप्पणी (वैकल्पिक)
+          </label>
+          <input id="update-care-note" type="text" placeholder="उदा. नई पत्तियाँ आ रही हैं, पौधा पूरी तरह स्वस्थ है..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emeraldRoyal-700 focus:ring-2 focus:ring-emeraldRoyal-700/20 outline-none text-xs sm:text-sm" />
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button type="button" onclick="closeModal('photo-update-modal')" class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer" data-i18n="btnCancel">
+            रद्द करें
+          </button>
+          <button type="submit" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-emeraldRoyal-900 hover:bg-emeraldRoyal-800 text-white font-bold text-xs sm:text-sm shadow-royal cursor-pointer">
+            <i data-lucide="check-circle" class="w-4 h-4 text-antiqueGold-400"></i>
+            <span data-i18n="btnSaveUpdate">अपडेट सहेजें (+40 pts)</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: Log New Sapling Modal                                        -->
+  <!-- ===================================================================== -->
+  <div id="new-plant-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-emeraldRoyal-950/75 backdrop-blur-xs p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-antiqueGold-400/50 overflow-hidden my-auto animate-enter">
+      <div class="bg-gradient-to-r from-emeraldRoyal-900 to-emeraldRoyal-950 text-white px-6 py-4 flex items-center justify-between border-b border-antiqueGold-500/40">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-antiqueGold-500 text-emeraldRoyal-950 flex items-center justify-center">
+            <i data-lucide="sprout" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-base" data-i18n="modalNewTitle">नया पौधा जोड़ें</h3>
+            <p class="text-xs text-emeraldRoyal-200" data-i18n="modalNewSub">हरित संकल्प पोर्टल में अपना नया पौधा पंजीकृत करें (+100 अंक)</p>
+          </div>
+        </div>
+        <button onclick="closeModal('new-plant-modal')" class="p-1.5 rounded-lg hover:bg-white/10 text-emeraldRoyal-200 hover:text-white cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="new-plant-form" onsubmit="handleNewPlantSubmit(event)" class="p-6 space-y-4">
+        <div>
+          <label for="new-species" class="block text-xs font-bold text-slate-700 mb-1" data-i18n="labelSpecies">
+            पौधे की प्रजाति चुनें *
+          </label>
+          <select id="new-species" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emeraldRoyal-700 focus:ring-2 focus:ring-emeraldRoyal-700/20 outline-none text-xs sm:text-sm bg-white font-semibold text-emeraldRoyal-950">
+            <option value="पीपल (Sacred Peepal)">पीपल (Sacred Peepal)</option>
+            <option value="बरगद (Banyan Tree)">बरगद (Banyan Tree)</option>
+            <option value="नीम (Sacred Neem)">नीम (Sacred Neem)</option>
+            <option value="आंवला (Indian Gooseberry)">आंवला (Indian Gooseberry)</option>
+            <option value="बेलपत्र (Belpatra)">बेलपत्र (Belpatra)</option>
+            <option value="अशोक (Ashoka)">अशोक (Ashoka)</option>
+            <option value="हरसिंगार (Parijat)">हरसिंगार (Parijat)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="new-location" class="block text-xs font-bold text-slate-700 mb-1" data-i18n="labelLocation">
+            वृक्षारोपण स्थान / वाटिका *
+          </label>
+          <div class="flex gap-2">
+            <input id="new-location" type="text" required placeholder="उदा. हरित वाटिका, सेक्टर-4, हरिद्वार" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emeraldRoyal-700 focus:ring-2 focus:ring-emeraldRoyal-700/20 outline-none text-xs sm:text-sm" />
+            <button type="button" onclick="fetchRealGPS()" class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-antiqueGold-100 hover:bg-antiqueGold-200 text-antiqueGold-700 font-bold text-xs border border-antiqueGold-300 flex-shrink-0 cursor-pointer">
+              <i data-lucide="locate-fixed" class="w-4 h-4"></i>
+              <span data-i18n="btnFetchGps">GPS प्राप्त करें</span>
+            </button>
+          </div>
+          <p id="new-gps-coords" class="text-[11px] font-mono text-emeraldRoyal-700 mt-1">
+            निर्देशांक: 29.9512° N, 78.1704° E
+          </p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="labelInitialPhoto">
+            रोपण के समय की फोटो अपलोड करें
+          </label>
+          <label for="new-photo-input" class="flex flex-col items-center justify-center w-full h-36 border-2 border-dashed border-emeraldRoyal-600/40 hover:border-emeraldRoyal-700 rounded-2xl bg-emeraldRoyal-50/40 cursor-pointer transition-all overflow-hidden relative">
+            <img id="new-photo-preview" src="" alt="New Sapling Preview" class="hidden w-full h-full object-cover" />
+            <div id="new-photo-placeholder" class="flex flex-col items-center text-center p-3">
+              <i data-lucide="camera" class="w-6 h-6 text-emeraldRoyal-700 mb-1"></i>
+              <span class="text-xs font-bold text-emeraldRoyal-900" data-i18n="uploadNewHint">पौधे के साथ वास्तविक फोटो चुनें (आवश्यक)</span>
+            </div>
+          </label>
+          <input id="new-photo-input" type="file" accept="image/*" class="hidden" onchange="previewSelectedImage(event, 'new-photo-preview', 'new-photo-placeholder')" />
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button type="button" onclick="closeModal('new-plant-modal')" class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer" data-i18n="btnCancel">
+            रद्द करें
+          </button>
+          <button type="submit" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-gradient-to-r from-antiqueGold-500 to-antiqueGold-600 hover:from-antiqueGold-400 hover:to-antiqueGold-500 text-emeraldRoyal-950 font-extrabold text-xs sm:text-sm shadow-gold cursor-pointer">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span data-i18n="btnRegisterPlant">पौधा पंजीकृत करें (+100 pts)</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: Crisp Canvas QR Code Tag Modal + PNG Download                -->
+  <!-- ===================================================================== -->
+  <div id="qr-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-emeraldRoyal-950/75 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full shadow-2xl border-2 border-antiqueGold-500 overflow-hidden text-center animate-enter">
+      <div class="bg-emeraldRoyal-900 text-white px-5 py-3.5 flex items-center justify-between">
+        <span class="text-xs font-bold tracking-wider uppercase text-antiqueGold-300">वृक्ष पहचान QR टैग</span>
+        <button onclick="closeModal('qr-modal')" class="p-1 rounded-lg hover:bg-white/10 text-emeraldRoyal-200 hover:text-white cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div>
+          <h4 id="qr-species-title" class="text-lg font-extrabold text-emeraldRoyal-950">पीपल (Sacred Peepal)</h4>
+          <p id="qr-location-sub" class="text-xs text-slate-500 mt-0.5">हरित वाटिका, हरिद्वार</p>
+        </div>
+
+        <!-- Crisp HTML5 Canvas QR Code -->
+        <div class="mx-auto w-72 h-72 max-w-full p-3 bg-white border-2 border-emeraldRoyal-900 rounded-2xl shadow-inner flex items-center justify-center">
+          <div id="qr-code-container" class="w-full h-full rounded-lg flex items-center justify-center"></div>
+        </div>
+
+        <div class="bg-emeraldRoyal-50 border border-emeraldRoyal-200 rounded-xl py-2 px-3">
+          <p class="text-[11px] text-slate-500">यूनिक पौधा आईडी (Plant ID)</p>
+          <p id="qr-plant-id-text" class="text-base font-mono font-extrabold text-emeraldRoyal-900 tracking-wider">HS-PL-1042</p>
+        </div>
+
+        <p class="text-[11px] text-slate-500 leading-relaxed">
+          इस QR टैग को प्रिंट करके पौधे के सुरक्षा घेरे पर लगाएं ताकि कोई भी स्वयंसेवक स्कैन कर इसकी स्थिति अपडेट कर सके।
+        </p>
+
+        <button onclick="downloadQrPng()" class="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-emeraldRoyal-900 hover:bg-emeraldRoyal-800 text-white font-bold text-xs shadow cursor-pointer">
+          <i data-lucide="download" class="w-4 h-4 text-antiqueGold-400"></i>
+          <span>QR टैग PNG डाउनलोड करें</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: Full-Screen Royal Certificate Preview & Print Modal          -->
+  <!-- ===================================================================== -->
+  <div id="cert-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-emeraldRoyal-950/80 backdrop-blur-xs p-3 sm:p-6 overflow-y-auto">
+    <div class="max-w-3xl w-full my-auto space-y-3 animate-enter">
+      <div class="flex items-center justify-between bg-emeraldRoyal-900 text-white px-4 py-2.5 rounded-2xl border border-antiqueGold-500/40 no-print">
+        <span class="text-xs sm:text-sm font-bold flex items-center gap-2">
+          <i data-lucide="award" class="w-4 h-4 text-antiqueGold-400"></i>
+          <span>राजकीय प्रशस्ति पत्र — प्रिंट प्रीव्यू</span>
+        </span>
+        <div class="flex items-center gap-2">
+          <button onclick="printCertificate()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-antiqueGold-500 hover:bg-antiqueGold-400 text-emeraldRoyal-950 font-extrabold text-xs cursor-pointer">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+            <span>प्रिंट करें / PDF</span>
+          </button>
+          <button onclick="closeModal('cert-modal')" class="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white cursor-pointer">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="printable-certificate-area">
+        <div class="certificate-frame rounded-2xl p-7 sm:p-12 text-center w-full max-w-3xl mx-auto">
+          <div class="certificate-corner top-4 left-4 border-t-4 border-l-4 rounded-tl-lg"></div>
+          <div class="certificate-corner top-4 right-4 border-t-4 border-r-4 rounded-tr-lg"></div>
+          <div class="certificate-corner bottom-4 left-4 border-b-4 border-l-4 rounded-bl-lg"></div>
+          <div class="certificate-corner bottom-4 right-4 border-b-4 border-r-4 rounded-br-lg"></div>
+
+          <div class="flex flex-col items-center justify-center mb-3">
+            <div class="w-16 h-16 rounded-full bg-emeraldRoyal-900 text-antiqueGold-400 border-2 border-antiqueGold-500 shadow-lg flex items-center justify-center">
+              <svg class="w-9 h-9" viewBox="0 0 36 36" fill="none">
+                <path d="M18 31V17" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+                <path d="M18 22C13 22 9 18.5 9 13.5C13.5 13.5 17 16.5 18 22Z" fill="currentColor" fill-opacity="0.35" stroke="currentColor" stroke-width="1.8"/>
+                <path d="M18 19C23 19 27 15.5 27 10.5C22.5 10.5 19 13.5 18 19Z" fill="currentColor" fill-opacity="0.35" stroke="currentColor" stroke-width="1.8"/>
+                <path d="M18 15C15.5 11.5 16 7 18 5C20 7 20.5 11.5 18 15Z" fill="currentColor" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M11 31H25" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <span class="mt-2 text-xs font-extrabold tracking-widest uppercase text-antiqueGold-700">
+              हरित संकल्प • वृक्षारोपण एवं संरक्षण पोर्टल
+            </span>
+          </div>
+
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-emeraldRoyal-950 tracking-tight">
+            प्रशस्ति पत्र
+          </h2>
+          <div class="w-48 h-1 bg-gradient-to-r from-transparent via-antiqueGold-500 to-transparent mx-auto my-3"></div>
+
+          <p class="text-sm text-slate-600 font-medium">यह प्रमाणित किया जाता है कि</p>
+          <p class="text-2xl sm:text-3xl font-extrabold text-emeraldRoyal-900 mt-1.5 border-b-2 border-dashed border-antiqueGold-500 inline-block px-10 pb-1">
+            Sachin Maurya (सचिन मौर्य)
+          </p>
+
+          <p class="text-sm sm:text-base text-slate-700 max-w-xl mx-auto mt-4 leading-relaxed">
+            ने वृक्षारोपण एवं उसके संरक्षण के पुनीत कार्य में अपना अमूल्य योगदान देकर हमारी धरती और भावी पीढ़ियों के उज्ज्वल भविष्य को संवारा है।
+          </p>
+
+          <div class="my-5 py-3.5 px-6 rounded-2xl bg-emeraldRoyal-900 text-antiqueGold-300 border-2 border-antiqueGold-500 inline-block shadow-md">
+            <p class="text-lg sm:text-2xl font-extrabold tracking-wide">
+              “इनसे प्राणों के रिश्ते हैं, पेड़ नहीं फरिश्ते हैं”
+            </p>
+          </div>
+
+          <div class="grid grid-cols-3 gap-4 text-xs sm:text-sm text-slate-800 mt-4 pt-4 border-t border-antiqueGold-400/50">
+            <div class="text-left">
+              <span class="text-slate-500 text-xs block">कुल रोपित पौधे:</span>
+              <strong id="modal-cert-saplings" class="text-emeraldRoyal-900">14 पौधे (100% जीवित)</strong>
+            </div>
+            <div class="text-center">
+              <span class="text-slate-500 text-xs block">प्रमाण-पत्र क्रमांक:</span>
+              <strong class="font-mono text-emeraldRoyal-900">HS-CERT-0418</strong>
+            </div>
+            <div class="text-right">
+              <span class="text-slate-500 text-xs block">जारी तिथि:</span>
+              <strong class="text-emeraldRoyal-900">02 दिसम्बर 2026</strong>
+            </div>
+          </div>
+
+          <div class="flex items-end justify-between mt-8 pt-2">
+            <div class="text-left">
+              <div class="w-32 border-b border-slate-500 mb-1"></div>
+              <span class="text-xs font-bold text-slate-700">हस्ताक्षर (अभियान संयोजक)</span>
+            </div>
+
+            <div class="w-16 h-16 rounded-full bg-gradient-to-br from-antiqueGold-300 via-antiqueGold-500 to-antiqueGold-700 p-1 shadow-gold flex items-center justify-center">
+              <div class="w-full h-full rounded-full border-2 border-dashed border-ivory flex flex-col items-center justify-center text-[9px] font-extrabold text-emeraldRoyal-950 leading-tight">
+                <span>सत्यापित</span>
+                <span>हरित रक्षक</span>
+              </div>
+            </div>
+
+            <div class="text-right">
+              <div class="w-32 border-b border-slate-500 mb-1 ml-auto"></div>
+              <span class="text-xs font-bold text-slate-700">स्थान: हरिद्वार, भारत</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- INTERACTIVE JAVASCRIPT LOGIC                                          -->
+  <!-- ===================================================================== -->
+  <script>
+    let currentLang = 'hi';
+    let currentWorkspace = 'unified'; // 'unified' | 'gps'
+    let currentPlantFilter = 'all';
+    let leaderboardPeriod = 'all';
+    let leaderboardSortKey = 'points';
+    let leaderboardSortAsc = false;
+
+    // Live GPS Tracking State
+    let gpsTrackingActive = true;
+    let gpsTimerInterval = null;
+    let gpsWatchId = null;
+    let leafletGpsMap = null;
+    let leafletUserMarker = null;
+    let leafletTrail = null;
+    let leafletPlantLayer = null;
+    let leafletRouteLine = null;
+    let gpsTick = 0;
+    let liveGpsState = {
+      lat: 29.9465,
+      lng: 78.1655,
+      accuracy: 2.4,
+      speedKmh: 3.2,
+      headingDeg: 42,
+      zoneHi: 'हरित वाटिका जोन-A',
+      zoneEn: 'Harit Vatika Zone-A',
+      trail: [
+        { lat: 29.9456, lng: 78.1643, time: '09:10 PM' },
+        { lat: 29.9458, lng: 78.1646, time: '09:12 PM' },
+        { lat: 29.9461, lng: 78.1650, time: '09:15 PM' },
+        { lat: 29.9463, lng: 78.1652, time: '09:18 PM' },
+        { lat: 29.9465, lng: 78.1655, time: '09:21 PM' }
+      ]
+    };
+
+    // Current User Dynamic State
+    let userState = {
+      id: 'HS-2026-0418',
+      name: 'Sachin Maurya',
+      initials: 'SM',
+      city: 'हरिद्वार (Haridwar)',
+      saplingsCount: 14,
+      updatesCount: 28,
+      basePoints: 1300
+    };
+
+    // Bilingual Dictionary
+    const i18n = {
+      hi: {
+        brandTitle: 'हरित संकल्प',
+        brandSub: 'वृक्षारोपण एवं संरक्षण पोर्टल',
+        modeUnified: 'समेकित फ़्रेम (4-in-1)',
+        modeGps: 'रियल-टाइम GPS ट्रैकिंग सिस्टम',
+        userName: 'Sachin Maurya',
+        ctaNewPlant: 'नया पौधा जोड़ें',
+        mottoHelper: 'समेकित फ़्रेम में सभी 4 खंड एक साथ सक्रिय • रियल-टाइम GPS से लाइव लोकेशन लॉग करें',
+        modDashTitle: 'मेरा डैशबोर्ड (My Dashboard)',
+        modDashSub: 'रोपित पौधे, स्वास्थ्य स्थिति, फोटो अपडेट एवं QR टैग',
+        btnOpenGps: 'GPS ट्रैकर',
+        kpiSaplingsLabel: 'रोपित पौधे',
+        kpiSaplingsBadge: '+2 माह',
+        kpiSurvivalLabel: 'जीवित दर',
+        kpiSurvivalBadge: 'स्वस्थ',
+        kpiRankLabel: 'रैंक',
+        kpiPointsLabel: 'संकल्प स्कोर',
+        saplingsListLabel: 'पंजीकृत पौधे (फोटो अपडेट / QR टैग)',
+        lbTitle: 'लीडरबोर्ड (Leaderboard)',
+        lbSubtitle: 'शीर्ष हरित रक्षक एवं लाइव रैंक तुलना',
+        lbWeek: 'इस सप्ताह',
+        lbMonth: 'इस माह',
+        lbAllTime: 'कुल शीर्ष',
+        thRank: 'रैंक',
+        thVolunteer: 'स्वयंसेवक',
+        thSaplings: 'पौधे',
+        thPoints: 'अंक',
+        certSectionTitle: 'प्रशस्ति पत्र (Certificate)',
+        certSectionSub: 'नाम, रोपण तिथि व स्थान भरें — तुरंत अपडेट व प्रिंट/PDF करें',
+        certInputNameLabel: 'प्राप्तकर्ता का नाम',
+        certInputDateLabel: 'वृक्षारोपण तिथि',
+        certInputLocLabel: 'स्थान (Location)',
+        btnFullPreview: 'बड़ा दृश्य',
+        btnPrintCert: 'प्रिंट / PDF',
+        pledgeTitle: 'संकल्प प्रतिज्ञा (6 संकल्प)',
+        pledgeSub: 'प्रत्येक सक्रिय संकल्प पर +25 अंक — सीधे स्कोर व रैंक बदलता है',
+        pledgeFooterNote: 'संकल्प दुनिया की सबसे बड़ी शक्ति है।',
+        btnReaffirm: 'सभी पुष्ट करें',
+        footerQuote: '“इनसे प्राणों के रिश्ते हैं, पेड़ नहीं फरिश्ते हैं”',
+        btnUpdatePhoto: 'फोटो अपडेट',
+        btnViewQr: 'QR टैग',
+        gpsActiveBadge: 'लाइव GPS सिग्नल सक्रिय • उच्च परिशुद्धता',
+        gpsPausedBadge: 'GPS ट्रैकिंग रुकी हुई है (Paused)',
+        gpsTitle: 'रियल-टाइम GPS ट्रैकिंग सिस्टम (Live Plantation Radar)',
+        gpsSubtitle: 'चलते हुए लाइव निर्देशांक, ब्रेडक्रंब पथ, पौधों के जियो-पिन और लक्ष्य दूरी देखें — एक क्लिक में जियोटैग पौधा सहेजें',
+        btnPauseGps: 'ट्रैकिंग रोकें (Pause)',
+        btnResumeGps: 'ट्रैकिंग शुरू करें (Resume)',
+        btnCenterGps: 'केंद्रित करें',
+        btnBackUnified: 'समेकित फ़्रेम',
+        gpsMapHeading: 'लाइव जियो-मैप एवं ब्रेडक्रंब ट्रेल',
+        labelTargetSapling: 'लक्ष्य पौधा:',
+        gpsDistLabel: 'लक्ष्य पौधे से दूरी',
+        legendUser: 'आपकी वर्तमान स्थिति',
+        legendPlants: 'रोपित पौधे (Geofence)',
+        teleLatLng: 'अक्षांश / देशांतर',
+        teleAccuracy: 'GPS सटीकता (Accuracy)',
+        teleSpeedHeading: 'गति एवं दिशा',
+        teleZone: 'जियो-ज़ोन (Geofence)',
+        quickGpsCaptureTitle: 'तत्काल GPS कैप्चर व पौधा सहेजें',
+        quickGpsCaptureSub: 'वर्तमान लाइव GPS निर्देशांक के साथ सीधा डैशबोर्ड में दर्ज करें (+100 अंक)',
+        labelSpecies: 'पौधे की प्रजाति चुनें',
+        labelLocation: 'साइट / उपवन का नाम',
+        btnCaptureGpsSave: 'Capture GPS & Save Sapling (+100 pts)',
+        gpsLogTitle: 'लाइव GPS ट्रेल लॉग'
+      },
+      en: {
+        brandTitle: 'Harit Sankalp',
+        brandSub: 'Tree Plantation & Care Portal',
+        modeUnified: 'Unified Frame (4-in-1)',
+        modeGps: 'Real-Time GPS Tracking System',
+        userName: 'Sachin Maurya',
+        ctaNewPlant: 'Log Sapling',
+        mottoHelper: 'All 4 core modules live together in Unified Frame • Log live geotagged trees in Real-Time GPS',
+        modDashTitle: 'My Dashboard',
+        modDashSub: 'Planted trees, survival status, photo updates & QR tags',
+        btnOpenGps: 'GPS Tracker',
+        kpiSaplingsLabel: 'Planted Trees',
+        kpiSaplingsBadge: '+2/mo',
+        kpiSurvivalLabel: 'Survival Rate',
+        kpiSurvivalBadge: 'Thriving',
+        kpiRankLabel: 'Rank',
+        kpiPointsLabel: 'Sankalp Score',
+        saplingsListLabel: 'Registered Saplings (Photo Update / QR Tag)',
+        lbTitle: 'Leaderboard',
+        lbSubtitle: 'Top Green Champions & live rank comparison',
+        lbWeek: 'This Week',
+        lbMonth: 'This Month',
+        lbAllTime: 'All-Time',
+        thRank: 'Rank',
+        thVolunteer: 'Volunteer',
+        thSaplings: 'Trees',
+        thPoints: 'Points',
+        certSectionTitle: 'Certificate',
+        certSectionSub: 'Edit recipient name, planting date & location — print or export PDF',
+        certInputNameLabel: 'Recipient Name',
+        certInputDateLabel: 'Planting Date',
+        certInputLocLabel: 'Location',
+        btnFullPreview: 'Full Screen',
+        btnPrintCert: 'Print / PDF',
+        pledgeTitle: 'Sankalp Pledge (6 Pledges)',
+        pledgeSub: 'Each active pledge adds +25 pts — dynamically updates score & rank',
+        pledgeFooterNote: 'Sankalp (Resolve) is the greatest power in the world.',
+        btnReaffirm: 'Confirm All',
+        footerQuote: '“इनसे प्राणों के रिश्ते हैं, पेड़ नहीं फरिश्ते हैं”',
+        btnUpdatePhoto: 'Update Photo',
+        btnViewQr: 'QR Tag',
+        gpsActiveBadge: 'Live GPS Signal Active • High Accuracy',
+        gpsPausedBadge: 'GPS Tracking Paused',
+        gpsTitle: 'Real-Time GPS Tracking System (Live Plantation Radar)',
+        gpsSubtitle: 'Track live coordinates, breadcrumb trail, sapling geofence pins & target distance — save geotagged trees in one click',
+        btnPauseGps: 'Pause Tracking',
+        btnResumeGps: 'Resume Tracking',
+        btnCenterGps: 'Center Map',
+        btnBackUnified: 'Unified Frame',
+        gpsMapHeading: 'Live Geo-Map & Breadcrumb Trail',
+        labelTargetSapling: 'Target Sapling:',
+        gpsDistLabel: 'Distance to Target',
+        legendUser: 'Your Live Position',
+        legendPlants: 'Planted Trees (Geofence)',
+        teleLatLng: 'Latitude / Longitude',
+        teleAccuracy: 'GPS Accuracy',
+        teleSpeedHeading: 'Speed & Heading',
+        teleZone: 'Geofence Zone',
+        quickGpsCaptureTitle: 'Capture GPS & Save Sapling',
+        quickGpsCaptureSub: 'Log a sapling directly into your dashboard with live GPS coordinates (+100 pts)',
+        labelSpecies: 'Select Tree Species',
+        labelLocation: 'Site / Grove Name',
+        btnCaptureGpsSave: 'Capture GPS & Save Sapling (+100 pts)',
+        gpsLogTitle: 'Live GPS Breadcrumb Log'
+      }
+    };
+
+    // Leaderboard Peer Volunteers
+    const peerVolunteers = [
+      { id: 'HS-2026-0109', name: 'आदित्य वर्मा (Aditya Verma)', initials: 'AV', city: 'देहरादून', saplings: 24, updates: 52, points: 2180 },
+      { id: 'HS-2026-0215', name: 'अनन्या जोशी (Ananya Joshi)', initials: 'AJ', city: 'लखनऊ', saplings: 19, updates: 44, points: 1840 },
+      { id: 'HS-2026-0304', name: 'राघवेंद्र सिंह (Raghavendra)', initials: 'RS', city: 'जयपुर', saplings: 16, updates: 35, points: 1560 },
+      { id: 'HS-2026-0512', name: 'मीरा पाठक (Meera Pathak)', initials: 'MP', city: 'वाराणसी', saplings: 13, updates: 26, points: 1340 },
+      { id: 'HS-2026-0619', name: 'विक्रम राठौर (Vikram Rathore)', initials: 'VR', city: 'भोपाल', saplings: 12, updates: 22, points: 1210 },
+      { id: 'HS-2026-0703', name: 'प्रिया शर्मा (Priya Sharma)', initials: 'PS', city: 'ऋषिकेश', saplings: 11, updates: 21, points: 1140 },
+      { id: 'HS-2026-0841', name: 'देवेश तिवारी (Devesh Tiwari)', initials: 'DT', city: 'प्रयागराज', saplings: 10, updates: 18, points: 1020 }
+    ];
+
+    // Helper for Crisp Botanical SVG Illustration Data URI
+    function createSaplingSvg(color1, color2, stageLabel) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200" viewBox="0 0 400 200">
+        <defs>
+          <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ecfdf5"/>
+            <stop offset="100%" stop-color="#fef3c7"/>
+          </linearGradient>
+        </defs>
+        <rect width="400" height="200" fill="url(#bg)"/>
+        <circle cx="335" cy="42" r="22" fill="#f59e0b" fill-opacity="0.22"/>
+        <ellipse cx="200" cy="170" rx="84" ry="12" fill="#064e3b" fill-opacity="0.14"/>
+        <path d="M200 168 V96" stroke="#78350f" stroke-width="7" stroke-linecap="round"/>
+        <path d="M200 130 C168 130 146 109 146 84 C174 84 192 102 200 130 Z" fill="${color1}"/>
+        <path d="M200 118 C232 118 254 97 254 72 C226 72 208 90 200 118 Z" fill="${color2}"/>
+        <path d="M200 98 C182 76 186 50 200 35 C214 50 218 76 200 98 Z" fill="${color1}"/>
+        <rect x="12" y="12" rx="8" width="128" height="22" fill="#064e3b" fill-opacity="0.9"/>
+        <text x="76" y="27" font-family="sans-serif" font-size="10.5" font-weight="bold" fill="#fde68a" text-anchor="middle">${stageLabel}</text>
+      </svg>`;
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+
+    // User's Registered Saplings List (with exact numeric lat/lng for GPS map)
+    let userPlants = [
+      {
+        id: 'HS-PL-1042',
+        species: 'पीपल (Sacred Peepal)',
+        plantedDate: '12 नवम्बर 2026',
+        location: 'हरित वाटिका, सेक्टर-4, हरिद्वार',
+        coords: '29.9457° N, 78.1642° E',
+        lat: 29.9457,
+        lng: 78.1642,
+        status: 'thriving',
+        stageLabelHi: 'स्वस्थ',
+        stageLabelEn: 'Thriving',
+        healthPercent: 96,
+        photoUrl: createSaplingSvg('#047857', '#059669', 'स्वस्थ • 96%'),
+        timeline: [
+          { date: '12 नवम्बर 2026', note: 'प्रथम रोपण एवं सुरक्षा घेरा स्थापित' },
+          { date: '29 नवम्बर 2026', note: 'सिंचाई की गई — नई पत्तियाँ विकसित' }
+        ]
+      },
+      {
+        id: 'HS-PL-1043',
+        species: 'बरगद (Banyan Tree)',
+        plantedDate: '15 नवम्बर 2026',
+        location: 'गंगा तट उपवन, हरिद्वार',
+        coords: '29.9478° N, 78.1674° E',
+        lat: 29.9478,
+        lng: 78.1674,
+        status: 'thriving',
+        stageLabelHi: 'स्वस्थ',
+        stageLabelEn: 'Thriving',
+        healthPercent: 93,
+        photoUrl: createSaplingSvg('#065f46', '#10b981', 'मजबूत • 93%'),
+        timeline: [
+          { date: '15 नवम्बर 2026', note: 'जैविक खाद के साथ बरगद रोपण संपन्न' }
+        ]
+      },
+      {
+        id: 'HS-PL-1089',
+        species: 'आंवला (Indian Gooseberry)',
+        plantedDate: '21 नवम्बर 2026',
+        location: 'हरित वाटिका, सेक्टर-4, हरिद्वार',
+        coords: '29.9452° N, 78.1668° E',
+        lat: 29.9452,
+        lng: 78.1668,
+        status: 'care_due',
+        stageLabelHi: 'सिंचाई शेष',
+        stageLabelEn: 'Care Due',
+        healthPercent: 85,
+        photoUrl: createSaplingSvg('#d97706', '#059669', 'सिंचाई शेष • 85%'),
+        timeline: [
+          { date: '21 नवम्बर 2026', note: 'आंवला पौधे का रोपण एवं QR टैग संलग्न' }
+        ]
+      },
+      {
+        id: 'HS-PL-1114',
+        species: 'नीम (Sacred Neem)',
+        plantedDate: '28 नवम्बर 2026',
+        location: 'आनंद विहार उद्यान, ब्लॉक-B',
+        coords: '29.9489° N, 78.1635° E',
+        lat: 29.9489,
+        lng: 78.1635,
+        status: 'thriving',
+        stageLabelHi: 'स्वस्थ',
+        stageLabelEn: 'Thriving',
+        healthPercent: 90,
+        photoUrl: createSaplingSvg('#047857', '#34d399', 'नव-पल्लवित • 90%'),
+        timeline: [
+          { date: '28 नवम्बर 2026', note: 'प्रथम दिवस रोपण एवं जल सिंचन पूर्ण' }
+        ]
+      }
+    ];
+
+    // 6 Core Environmental Pledges
+    let pledges = [
+      {
+        id: 1,
+        hi: 'Single use polythene का किसी भी हाल में उपयोग नहीं करेंगे।',
+        en: 'Will never use single-use polythene under any circumstances.',
+        checked: true
+      },
+      {
+        id: 2,
+        hi: 'Market हमेशा झोला (कपड़े का थैला) लेकर जाएँगे।',
+        en: 'Will always carry a cloth bag when going to the market.',
+        checked: true
+      },
+      {
+        id: 3,
+        hi: 'प्लास्टिक या Polythene कभी नहीं जलाएँगे।',
+        en: 'Will never burn plastic or polythene.',
+        checked: true
+      },
+      {
+        id: 4,
+        hi: 'एक-एक बूँद पानी भी बर्बाद नहीं होने देंगे।',
+        en: 'Will not let even a single drop of water go to waste.',
+        checked: true
+      },
+      {
+        id: 5,
+        hi: 'हरा पौधा कोई काटता है तो उसे रोकेंगे।',
+        en: 'Will stop anyone from cutting down a green plant or tree.',
+        checked: true
+      },
+      {
+        id: 6,
+        hi: 'पर्यावरण और पौधे का महत्त्व समझाएँगे व नए पौधे लगाने के लिए संकल्पित करेंगे।',
+        en: 'Will educate others on tree conservation and inspire new plantations.',
+        checked: true
+      }
+    ];
+
+    function getUserTotalPoints() {
+      const activePledgeBonus = pledges.filter(p => p.checked).length * 25;
+      return userState.basePoints + activePledgeBonus;
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto flex items-center gap-2.5 bg-emeraldRoyal-950 text-white px-4 py-3 rounded-2xl shadow-xl border border-antiqueGold-400 text-xs sm:text-sm font-semibold animate-enter';
+      toast.innerHTML = `<i data-lucide="sparkles" class="w-4 h-4 text-antiqueGold-400 flex-shrink-0"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      lucide.createIcons();
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        toast.style.transition = 'all 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 3000);
+    }
+
+    function toggleVisitorMenu() {
+      const panel = document.getElementById('visitor-menu-panel');
+      panel.classList.toggle('hidden');
+      lucide.createIcons();
+    }
+
+    function openVisitorPage(page) {
+      document.getElementById('visitor-menu-panel').classList.add('hidden');
+      const unified = document.getElementById('workspace-unified');
+      const gps = document.getElementById('workspace-gps');
+      document.body.classList.remove('visitor-page-mode');
+      if (page === 'gps') {
+        switchWorkspace('gps');
+        return;
+      }
+      switchWorkspace('unified');
+      document.body.classList.add('visitor-page-mode');
+      const modules = {
+        dashboard: 'module-dashboard',
+        plants: 'module-dashboard',
+        certificate: 'module-certificate',
+        leaderboard: 'module-leaderboard',
+        pledge: 'module-pledges'
+      };
+      document.querySelectorAll('#workspace-unified section[id^="module-"]').forEach((section) => {
+        section.classList.toggle('hidden', section.id !== modules[page]);
+      });
+      const target = document.getElementById(modules[page]);
+      if (target) {
+        target.classList.remove('hidden');
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      if (page === 'plants') {
+        setTimeout(() => document.getElementById('plants-grid')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+      }
+      lucide.createIcons();
+    }
+
+    // =====================================================================
+    // WORKSPACE SWITCHER: 1) समेकित फ़्रेम (4-in-1) vs 2) रियल-टाइम GPS
+    // =====================================================================
+    function switchWorkspace(mode) {
+      currentWorkspace = mode;
+      const unifiedEl = document.getElementById('workspace-unified');
+      const gpsEl = document.getElementById('workspace-gps');
+      const btnUnified = document.getElementById('mode-btn-unified');
+      const btnGps = document.getElementById('mode-btn-gps');
+
+      if (mode === 'unified') {
+        unifiedEl.classList.remove('hidden');
+        gpsEl.classList.add('hidden');
+        if (btnUnified) btnUnified.className = 'flex-1 lg:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold transition-all bg-gradient-to-r from-antiqueGold-400 to-antiqueGold-500 text-emeraldRoyal-950 shadow-gold cursor-pointer';
+        if (btnGps) btnGps.className = 'flex-1 lg:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold transition-all text-emeraldRoyal-100 hover:text-white hover:bg-emeraldRoyal-800/80 cursor-pointer';
+      } else {
+        unifiedEl.classList.add('hidden');
+        gpsEl.classList.remove('hidden');
+        if (btnGps) btnGps.className = 'flex-1 lg:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold transition-all bg-gradient-to-r from-antiqueGold-400 to-antiqueGold-500 text-emeraldRoyal-950 shadow-gold cursor-pointer';
+        if (btnUnified) btnUnified.className = 'flex-1 lg:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold transition-all text-emeraldRoyal-100 hover:text-white hover:bg-emeraldRoyal-800/80 cursor-pointer';
+        populateGpsTargetSelect();
+        renderGpsMapAndStats();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      lucide.createIcons();
+    }
+
+    // Bilingual Switcher
+    function setLanguage(lang) {
+      currentLang = lang;
+      const hiBtn = document.getElementById('lang-hi-btn');
+      const enBtn = document.getElementById('lang-en-btn');
+
+      if (lang === 'hi') {
+        hiBtn.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold transition-all bg-antiqueGold-500 text-emeraldRoyal-950 shadow-xs cursor-pointer';
+        enBtn.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold transition-all text-emeraldRoyal-100 hover:text-white cursor-pointer';
+      } else {
+        enBtn.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold transition-all bg-antiqueGold-500 text-emeraldRoyal-950 shadow-xs cursor-pointer';
+        hiBtn.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold transition-all text-emeraldRoyal-100 hover:text-white cursor-pointer';
+      }
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[lang][key]) {
+          el.textContent = i18n[lang][key];
+        }
+      });
+
+      document.getElementById('lb-search-input').placeholder = lang === 'hi'
+        ? 'नाम, शहर या ID खोजें...'
+        : 'Search name, city, or ID...';
+
+      renderLeaderboard();
+      renderPlants();
+      renderPledges();
+      renderGpsMapAndStats();
+    }
+
+    // =====================================================================
+    // CERTIFICATE LIVE SYNC
+    // =====================================================================
+    function syncCertificateFields() {
+      const nameVal = document.getElementById('cert-input-name').value.trim() || 'Sachin Maurya';
+      const dateVal = document.getElementById('cert-input-date').value.trim() || '02 दिसम्बर 2026';
+      const locVal = document.getElementById('cert-input-location').value.trim() || 'हरिद्वार, भारत';
+
+      document.getElementById('cert-display-name').textContent = nameVal;
+      document.getElementById('cert-display-date').textContent = dateVal;
+      document.getElementById('cert-display-location').textContent = locVal;
+
+      const modalName = document.getElementById('modal-cert-name');
+      const modalDate = document.getElementById('modal-cert-date');
+      const modalLoc = document.getElementById('modal-cert-location');
+      if (modalName) modalName.textContent = nameVal;
+      if (modalDate) modalDate.textContent = dateVal;
+      if (modalLoc) modalLoc.textContent = locVal;
+    }
+
+    // =====================================================================
+    // LEADERBOARD LOGIC
+    // =====================================================================
+    function setLeaderboardPeriod(period) {
+      leaderboardPeriod = period;
+      document.querySelectorAll('.lb-period-btn').forEach(btn => {
+        btn.className = 'lb-period-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-emeraldRoyal-200 hover:text-white cursor-pointer';
+      });
+      const activeBtn = document.getElementById(`lb-period-${period}`);
+      if (activeBtn) {
+        activeBtn.className = 'lb-period-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-antiqueGold-500 text-emeraldRoyal-950 cursor-pointer';
+      }
+      renderLeaderboard();
+    }
+
+    function sortLeaderboardBy(key) {
+      if (leaderboardSortKey === key) {
+        leaderboardSortAsc = !leaderboardSortAsc;
+      } else {
+        leaderboardSortKey = key;
+        leaderboardSortAsc = false;
+      }
+      renderLeaderboard();
+    }
+
+    function getCombinedLeaderboardData() {
+      const multiplier = leaderboardPeriod === 'week' ? 0.25 : leaderboardPeriod === 'month' ? 0.6 : 1;
+
+      const currentUserEntry = {
+        id: userState.id,
+        name: currentLang === 'hi' ? 'Sachin Maurya (आप)' : 'Sachin Maurya (You)',
+        initials: userState.initials,
+        city: userState.city,
+        saplings: Math.max(1, Math.round(userState.saplingsCount * multiplier)),
+        updates: Math.max(1, Math.round(userState.updatesCount * multiplier)),
+        points: Math.round(getUserTotalPoints() * multiplier),
+        isCurrentUser: true
+      };
+
+      const peers = peerVolunteers.map(p => ({
+        ...p,
+        saplings: Math.max(1, Math.round(p.saplings * multiplier)),
+        updates: Math.max(1, Math.round(p.updates * multiplier)),
+        points: Math.round(p.points * multiplier),
+        isCurrentUser: false
+      }));
+
+      const all = [currentUserEntry, ...peers];
+      all.sort((a, b) => b.points - a.points);
+      all.forEach((item, idx) => {
+        item.rank = idx + 1;
+      });
+      return all;
+    }
+
+    function renderLeaderboard() {
+      const rankedList = getCombinedLeaderboardData();
+      const userEntry = rankedList.find(u => u.isCurrentUser);
+      const rankAbove = rankedList.find(u => u.rank === userEntry.rank - 1);
+
+      // Update KPIs & Certificate Count
+      document.getElementById('kpi-saplings-count').textContent = userState.saplingsCount;
+      document.getElementById('kpi-green-points').textContent = getUserTotalPoints().toLocaleString('en-IN');
+      document.getElementById('kpi-user-rank').textContent = `#${userEntry.rank}`;
+      document.getElementById('lb-live-rank-pill').textContent = `Rank #${userEntry.rank}`;
+      document.getElementById('cert-saplings-count').textContent = `${userState.saplingsCount} पौधे (100% जीवित)`;
+      const modalCount = document.getElementById('modal-cert-saplings');
+      if (modalCount) modalCount.textContent = `${userState.saplingsCount} पौधे (100% जीवित)`;
+
+      // Compact Top 3 Podium Strip
+      const top3 = rankedList.slice(0, 3);
+      const podiumContainer = document.getElementById('leaderboard-podium');
+      podiumContainer.innerHTML = top3.map(person => {
+        const isFirst = person.rank === 1;
+        const badgeClass = isFirst
+          ? 'bg-antiqueGold-400 text-emeraldRoyal-950 border-antiqueGold-500'
+          : person.rank === 2
+          ? 'bg-slate-200 text-slate-900 border-slate-300'
+          : 'bg-amber-700 text-white border-amber-800';
+
+        return `
+          <div class="rounded-2xl p-2.5 bg-white border ${isFirst ? 'border-antiqueGold-400 shadow-xs' : 'border-slate-200'} text-center">
+            <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${badgeClass}">#${person.rank}</span>
+            <p class="text-xs font-extrabold text-emeraldRoyal-950 truncate mt-1">${person.name.split(' (')[0]}</p>
+            <p class="text-[11px] font-mono font-bold text-antiqueGold-700">${person.points.toLocaleString('en-IN')} pts</p>
+          </div>
+        `;
+      }).join('');
+
+      // Live Rank Comparison Callout
+      const callout = document.getElementById('user-rank-callout');
+      if (userEntry.rank === 1) {
+        callout.innerHTML = `
+          <span class="font-extrabold text-emeraldRoyal-950">🏆 ${currentLang === 'hi' ? 'आप प्रथम स्थान (#1) पर हैं!' : 'You are #1 on the Leaderboard!'}</span>
+          <span class="font-mono font-extrabold text-antiqueGold-700">${userEntry.points.toLocaleString('en-IN')} pts</span>
+        `;
+      } else if (rankAbove) {
+        const ptsNeeded = Math.max(10, rankAbove.points - userEntry.points + 10);
+        callout.innerHTML = `
+          <span class="font-bold text-emeraldRoyal-950">
+            ${currentLang === 'hi'
+              ? `रैंक <strong>#${rankAbove.rank}</strong> से केवल <strong>${ptsNeeded} अंक</strong> पीछे`
+              : `Only <strong>${ptsNeeded} pts</strong> behind Rank <strong>#${rankAbove.rank}</strong>`}
+          </span>
+          <button onclick="openNewPlantModal()" class="text-[11px] font-extrabold text-emeraldRoyal-800 hover:underline cursor-pointer flex-shrink-0">
+            ${currentLang === 'hi' ? '+ पौधा जोड़ें' : '+ Add Tree'}
+          </button>
+        `;
+      }
+
+      // Filter & Sort Table
+      const searchQuery = document.getElementById('lb-search-input').value.trim().toLowerCase();
+      let rows = rankedList.filter(item =>
+        item.name.toLowerCase().includes(searchQuery) ||
+        item.city.toLowerCase().includes(searchQuery) ||
+        item.id.toLowerCase().includes(searchQuery)
+      );
+
+      rows.sort((a, b) => {
+        const diff = a[leaderboardSortKey] - b[leaderboardSortKey];
+        return leaderboardSortAsc ? diff : -diff;
+      });
+
+      const tbody = document.getElementById('leaderboard-tbody');
+      tbody.innerHTML = rows.map(row => {
+        const isMe = row.isCurrentUser;
+        return `
+          <tr class="${isMe ? 'bg-emeraldRoyal-50/95 font-bold' : 'hover:bg-slate-50'} transition-colors">
+            <td class="py-2.5 pl-4 pr-2">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg text-[11px] font-extrabold ${
+                row.rank === 1 ? 'bg-antiqueGold-400 text-emeraldRoyal-950' :
+                isMe ? 'bg-emeraldRoyal-900 text-antiqueGold-300' : 'bg-slate-100 text-slate-700'
+              }">#${row.rank}</span>
+            </td>
+            <td class="py-2.5 px-2">
+              <div class="font-bold text-emeraldRoyal-950 flex items-center gap-1">
+                <span class="truncate max-w-[140px] sm:max-w-[180px]">${row.name}</span>
+                ${isMe ? '<span class="px-1.5 py-0.2 rounded text-[9px] font-extrabold bg-antiqueGold-400 text-emeraldRoyal-950">YOU</span>' : ''}
+              </div>
+              <span class="text-[10px] text-slate-500">${row.city} • ${row.id}</span>
+            </td>
+            <td class="py-2.5 px-2 text-right font-extrabold text-emeraldRoyal-900">${row.saplings}</td>
+            <td class="py-2.5 pl-2 pr-4 text-right font-mono font-extrabold text-antiqueGold-700">${row.points.toLocaleString('en-IN')}</td>
+          </tr>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    // =====================================================================
+    // SAPLING CARDS & FILTERING
+    // =====================================================================
+    function filterPlants(filterType) {
+      currentPlantFilter = filterType;
+      ['all', 'care_due', 'thriving'].forEach(type => {
+        const btn = document.getElementById(`filter-${type}`);
+        if (btn) {
+          btn.className = type === filterType
+            ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emeraldRoyal-900 text-white cursor-pointer'
+            : 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:bg-white cursor-pointer';
+        }
+      });
+      renderPlants();
+    }
+
+    function renderPlants() {
+      const allCount = userPlants.length;
+      const careDueCount = userPlants.filter(p => p.status === 'care_due').length;
+      const thrivingCount = userPlants.filter(p => p.status === 'thriving').length;
+
+      document.getElementById('filter-all').textContent = currentLang === 'hi' ? `सभी (${allCount})` : `All (${allCount})`;
+      document.getElementById('filter-care_due').textContent = currentLang === 'hi' ? `सिंचाई (${careDueCount})` : `Care (${careDueCount})`;
+      document.getElementById('filter-thriving').textContent = currentLang === 'hi' ? `स्वस्थ (${thrivingCount})` : `OK (${thrivingCount})`;
+
+      const filtered = currentPlantFilter === 'all'
+        ? userPlants
+        : userPlants.filter(p => p.status === currentPlantFilter);
+
+      const grid = document.getElementById('plants-grid');
+      grid.innerHTML = filtered.map(plant => {
+        const stageText = currentLang === 'hi' ? plant.stageLabelHi : plant.stageLabelEn;
+        const badgeColor = plant.status === 'care_due' ? 'bg-amber-500 text-white' : 'bg-emerald-600 text-white';
+
+        return `
+          <article class="rounded-2xl border border-emeraldRoyal-900/10 bg-ivory-warm/40 overflow-hidden flex flex-col justify-between hover:border-antiqueGold-500/70 transition-all">
+            <div>
+              <div class="relative h-28 bg-emeraldRoyal-50 overflow-hidden">
+                <img src="${plant.photoUrl}" alt="${plant.species}" class="w-full h-full object-cover" />
+                <div class="absolute inset-0 bg-gradient-to-t from-emeraldRoyal-950/75 via-transparent to-transparent"></div>
+                <div class="absolute top-2 left-2 right-2 flex items-center justify-between">
+                  <span class="px-2 py-0.5 rounded-md bg-emeraldRoyal-950/90 text-antiqueGold-300 font-mono text-[10px] font-bold">${plant.id}</span>
+                  <span class="px-2 py-0.5 rounded-full ${badgeColor} text-[10px] font-bold">${stageText}</span>
+                </div>
+                <div class="absolute bottom-2 left-2.5 right-2.5 flex items-end justify-between text-white">
+                  <h3 class="text-xs sm:text-sm font-extrabold truncate">${plant.species}</h3>
+                  <span class="text-[11px] font-mono font-bold text-antiqueGold-300">${plant.healthPercent}%</span>
+                </div>
+              </div>
+              <div class="p-3 space-y-1 text-[11px]">
+                <p class="font-bold text-emeraldRoyal-950 truncate">📍 ${plant.location}</p>
+                <p class="font-mono text-[10px] text-slate-500">${plant.coords} • ${plant.plantedDate}</p>
+              </div>
+            </div>
+            <div class="px-3 pb-3 flex items-center gap-2">
+              <button onclick="openPhotoUpdateModal('${plant.id}')" class="flex-1 inline-flex items-center justify-center gap-1 py-1.5 px-2.5 rounded-xl bg-emeraldRoyal-900 hover:bg-emeraldRoyal-800 text-white font-bold text-[11px] cursor-pointer">
+                <i data-lucide="camera" class="w-3.5 h-3.5 text-antiqueGold-400"></i>
+                <span>${i18n[currentLang].btnUpdatePhoto}</span>
+              </button>
+              <button onclick="openQrModal('${plant.id}')" class="inline-flex items-center justify-center gap-1 py-1.5 px-2.5 rounded-xl bg-antiqueGold-50 hover:bg-antiqueGold-100 text-antiqueGold-700 font-bold text-[11px] border border-antiqueGold-300 cursor-pointer">
+                <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
+                <span>${i18n[currentLang].btnViewQr}</span>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    // =====================================================================
+    // INTERACTIVE 6 ENVIRONMENTAL PLEDGES
+    // =====================================================================
+    function renderPledges() {
+      const container = document.getElementById('pledge-list');
+      const activeCount = pledges.filter(p => p.checked).length;
+      document.getElementById('pledge-badge-count').textContent = `${activeCount}/6`;
+      document.getElementById('pledge-progress-bar').style.width = `${(activeCount / 6) * 100}%`;
+
+      container.innerHTML = pledges.map(pledge => {
+        const text = currentLang === 'hi' ? pledge.hi : pledge.en;
+        return `
+          <label onclick="togglePledge(${pledge.id})" class="flex items-start gap-2.5 p-2 rounded-xl border transition-all cursor-pointer select-none ${
+            pledge.checked
+              ? 'bg-emeraldRoyal-50/80 border-emeraldRoyal-600/35 text-emeraldRoyal-950'
+              : 'bg-slate-50 border-slate-200 text-slate-600 hover:border-slate-300'
+          }">
+            <div class="mt-0.5 w-4 h-4 rounded flex items-center justify-center flex-shrink-0 ${
+              pledge.checked ? 'bg-emeraldRoyal-800 text-antiqueGold-300' : 'bg-white border border-slate-300'
+            }">
+              ${pledge.checked ? '<i data-lucide="check" class="w-3 h-3 stroke-[3]"></i>' : ''}
+            </div>
+            <span class="text-[11px] sm:text-xs font-semibold leading-snug">${text}</span>
+          </label>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function togglePledge(id) {
+      const item = pledges.find(p => p.id === id);
+      if (!item) return;
+      item.checked = !item.checked;
+      renderPledges();
+      renderLeaderboard();
+      showToast(
+        item.checked
+          ? (currentLang === 'hi' ? 'संकल्प सक्रिय (+25 अंक जुड़े)!' : 'Pledge active (+25 pts)!')
+          : (currentLang === 'hi' ? 'संकल्प निष्क्रिय (-25 अंक)' : 'Pledge unchecked (-25 pts)')
+      );
+    }
+
+    function reaffirmAllPledges() {
+      pledges.forEach(p => (p.checked = true));
+      renderPledges();
+      renderLeaderboard();
+      showToast(currentLang === 'hi' ? 'सभी 6 संकल्प पुष्ट किए गए!' : 'All 6 pledges confirmed!');
+    }
+
+    // =====================================================================
+    // REAL-TIME GPS TRACKING SYSTEM ENGINE
+    // =====================================================================
+    function populateGpsTargetSelect() {
+      const select = document.getElementById('gps-target-select');
+      const currentVal = select.value;
+      select.innerHTML = userPlants.map(p =>
+        `<option value="${p.id}">${p.id} • ${p.species.split(' (')[0]}</option>`
+      ).join('');
+      if (currentVal && userPlants.some(p => p.id === currentVal)) {
+        select.value = currentVal;
+      }
+    }
+
+    function haversineMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = d => (d * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return Math.round(R * c);
+    }
+
+    function toggleLiveGpsTracking() {
+      gpsTrackingActive = !gpsTrackingActive;
+      const btn = document.getElementById('gps-toggle-btn');
+      const textEl = document.getElementById('gps-toggle-text');
+      const badgeEl = document.getElementById('gps-status-label');
+      const dotEl = document.getElementById('gps-live-dot');
+
+      if (gpsTrackingActive) {
+        startRealGpsTracking();
+        btn.className = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-emeraldRoyal-950 font-extrabold text-xs shadow transition-all cursor-pointer';
+        textEl.textContent = i18n[currentLang].btnPauseGps;
+        badgeEl.textContent = i18n[currentLang].gpsActiveBadge;
+        dotEl.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-ping';
+        showToast(currentLang === 'hi' ? 'लाइव GPS ट्रैकिंग शुरू हुई' : 'Live GPS tracking resumed');
+      } else {
+        stopRealGpsTracking();
+        btn.className = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-antiqueGold-500 hover:bg-antiqueGold-400 text-emeraldRoyal-950 font-extrabold text-xs shadow transition-all cursor-pointer';
+        textEl.textContent = i18n[currentLang].btnResumeGps;
+        badgeEl.textContent = i18n[currentLang].gpsPausedBadge;
+        dotEl.className = 'w-2 h-2 rounded-full bg-amber-400';
+        showToast(currentLang === 'hi' ? 'GPS ट्रैकिंग रोकी गई' : 'GPS tracking paused');
+      }
+      lucide.createIcons();
+    }
+
+    function recenterGpsOnUser() {
+      if (leafletGpsMap) leafletGpsMap.setView([liveGpsState.lat, liveGpsState.lng], 16);
+      renderGpsMapAndStats();
+      showToast(currentLang === 'hi' ? 'नक्शा आपकी वर्तमान स्थिति पर केंद्रित किया गया' : 'Map centered on your live position');
+    }
+
+    function startRealGpsTracking() {
+      if (!navigator.geolocation || gpsWatchId !== null) return;
+      gpsWatchId = navigator.geolocation.watchPosition((position) => {
+        const { latitude, longitude, accuracy, speed, heading } = position.coords;
+        liveGpsState.lat = latitude;
+        liveGpsState.lng = longitude;
+        liveGpsState.accuracy = Number(accuracy || 0).toFixed(1);
+        liveGpsState.speedKmh = speed == null ? 0 : (speed * 3.6).toFixed(1);
+        liveGpsState.headingDeg = heading == null ? 0 : Math.round(heading);
+        liveGpsState.trail.push({ lat: latitude, lng: longitude, time: new Date().toLocaleTimeString() });
+        if (liveGpsState.trail.length > 50) liveGpsState.trail.shift();
+        renderGpsMapAndStats();
+      }, () => showToast(currentLang === 'hi' ? 'GPS अनुमति या सिग्नल उपलब्ध नहीं है' : 'GPS permission or signal is unavailable'), { enableHighAccuracy: true, maximumAge: 3000, timeout: 15000 });
+    }
+
+    function stopRealGpsTracking() {
+      if (gpsWatchId !== null) navigator.geolocation.clearWatch(gpsWatchId);
+      gpsWatchId = null;
+    }
+
+    async function routeToPlant(plantId) {
+      const plant = allPlants.find((item) => item.id === plantId);
+      if (!plant || !leafletGpsMap) return;
+      const start = `${liveGpsState.lng},${liveGpsState.lat}`;
+      const end = `${plant.lng},${plant.lat}`;
+      try {
+        const response = await fetch(`https://router.project-osrm.org/route/v1/driving/${start};${end}?overview=full&geometries=geojson`);
+        const data = await response.json();
+        if (!response.ok || data.code !== 'Ok' || !data.routes?.[0]) throw new Error('Route unavailable');
+        const coordinates = data.routes[0].geometry.coordinates.map(([lng, lat]) => [lat, lng]);
+        if (leafletRouteLine) leafletGpsMap.removeLayer(leafletRouteLine);
+        leafletRouteLine = L.polyline(coordinates, { color: '#d97706', weight: 5, opacity: .9 }).addTo(leafletGpsMap);
+        leafletGpsMap.fitBounds(leafletRouteLine.getBounds(), { padding: [30, 30] });
+        showToast(currentLang === 'hi' ? `पौधे तक मार्ग तैयार है (${(data.routes[0].distance / 1000).toFixed(1)} km)` : `Route ready (${(data.routes[0].distance / 1000).toFixed(1)} km)`);
+      } catch (error) {
+        showToast(currentLang === 'hi' ? 'इस पौधे तक मार्ग उपलब्ध नहीं है' : 'Route is unavailable for this plant');
+      }
+    }
+
+    function renderGpsMapAndStats() {
+      const coordFormatted = `${liveGpsState.lat.toFixed(4)}° N, ${liveGpsState.lng.toFixed(4)}° E`;
+      document.getElementById('gps-overlay-coords').textContent = coordFormatted;
+      document.getElementById('tele-coords-val').textContent = `${liveGpsState.lat.toFixed(4)}°N, ${liveGpsState.lng.toFixed(4)}°E`;
+      document.getElementById('tele-accuracy-val').textContent = `± ${liveGpsState.accuracy} m`;
+      document.getElementById('tele-speed-val').textContent = `${liveGpsState.speedKmh} km/h • NE ${liveGpsState.headingDeg}°`;
+      document.getElementById('tele-zone-val').textContent = currentLang === 'hi' ? liveGpsState.zoneHi : liveGpsState.zoneEn;
+      document.getElementById('gps-breadcrumbs-count').textContent = `Trail: ${liveGpsState.trail.length} pts`;
+      const targetId = document.getElementById('gps-target-select').value;
+      const targetPlant = userPlants.find(p => p.id === targetId) || userPlants[0];
+      if (targetPlant) {
+        const dist = haversineMeters(liveGpsState.lat, liveGpsState.lng, targetPlant.lat, targetPlant.lng);
+        document.getElementById('gps-distance-readout').textContent = `${dist} m`;
+      }
+
+      if (window.L && document.getElementById('leaflet-gps-map')) {
+        if (!leafletGpsMap) {
+          leafletGpsMap = L.map('leaflet-gps-map', { zoomControl: true }).setView([liveGpsState.lat, liveGpsState.lng], 15);
+          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(leafletGpsMap);
+          leafletTrail = L.polyline([], { color: '#2563eb', weight: 4, opacity: 0.8 }).addTo(leafletGpsMap);
+          leafletPlantLayer = L.layerGroup().addTo(leafletGpsMap);
+        }
+        if (!leafletUserMarker) leafletUserMarker = L.circleMarker([liveGpsState.lat, liveGpsState.lng], { radius: 9, color: '#1d4ed8', fillColor: '#60a5fa', fillOpacity: 1, weight: 3 }).addTo(leafletGpsMap).bindTooltip('Your live location');
+        else leafletUserMarker.setLatLng([liveGpsState.lat, liveGpsState.lng]);
+        leafletTrail.setLatLngs(liveGpsState.trail.map((p) => [p.lat, p.lng]));
+        leafletPlantLayer.clearLayers();
+        allPlants.forEach((plant) => L.marker([plant.lat, plant.lng]).addTo(leafletPlantLayer).bindPopup(`<strong>${plant.species}</strong><br>${plant.location}<br>${plant.id}<br><button type="button" onclick="routeToPlant('${plant.id}')" style="margin-top:8px;padding:6px 10px;border-radius:8px;background:#064e3b;color:#fff;font-weight:700;cursor:pointer">Route to this plant</button>`));
+        setTimeout(() => leafletGpsMap.invalidateSize(), 50);
+        return;
+      }
+
+      // Breadcrumb Log
+      const logEl = document.getElementById('gps-trail-log');
+      logEl.innerHTML = liveGpsState.trail.slice().reverse().slice(0, 6).map(pt =>
+        `<div class="flex items-center justify-between bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-100">
+          <span>${pt.lat.toFixed(4)}°N, ${pt.lng.toFixed(4)}°E</span>
+          <span class="text-emeraldRoyal-700 font-bold">${pt.time}</span>
+        </div>`
+      ).join('');
+
+      // Draw Live Canvas Geo-Map
+      const canvas = document.getElementById('gps-live-canvas');
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(300, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(260, Math.floor(rect.height * dpr));
+
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      const w = rect.width;
+      const h = rect.height;
+
+      // Geo-terrain background
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, '#e8f5ec');
+      grad.addColorStop(1, '#f4f8ef');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle latitude/longitude grid lines
+      ctx.strokeStyle = 'rgba(6, 78, 59, 0.09)';
+      ctx.lineWidth = 1;
+      const step = 44;
+      for (let x = 0; x <= w; x += step) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+      }
+      for (let y = 0; y <= h; y += step) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+
+      // Helper to project lat/lng relative to center user point
+      const scaleLat = 26000; // px per deg
+      const scaleLng = 24000;
+      const cx = w / 2;
+      const cy = h / 2;
+
+      function toCanvasXY(lat, lng) {
+        const dx = (lng - liveGpsState.lng) * scaleLng;
+        const dy = -(lat - liveGpsState.lat) * scaleLat;
+        return { x: cx + dx, y: cy + dy };
+      }
+
+      // Geofence radius circle around center
+      ctx.beginPath();
+      ctx.arc(cx, cy, 115, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.08)';
+      ctx.fill();
+      ctx.setLineDash([6, 6]);
+      ctx.strokeStyle = 'rgba(4, 120, 87, 0.45)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Draw Breadcrumb Trail
+      if (liveGpsState.trail.length > 1) {
+        ctx.beginPath();
+        liveGpsState.trail.forEach((pt, idx) => {
+          const p = toCanvasXY(pt.lat, pt.lng);
+          if (idx === 0) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        });
+        ctx.strokeStyle = '#2563eb';
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+
+        liveGpsState.trail.forEach((pt, idx) => {
+          const p = toCanvasXY(pt.lat, pt.lng);
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, idx === liveGpsState.trail.length - 1 ? 4 : 3, 0, Math.PI * 2);
+          ctx.fillStyle = '#3b82f6';
+          ctx.fill();
+        });
+      }
+
+      // Draw Planted Sapling Geofence Pins & Line to Target
+      userPlants.forEach(plant => {
+        const pt = toCanvasXY(plant.lat, plant.lng);
+        const isTarget = targetPlant && plant.id === targetPlant.id;
+
+        if (isTarget) {
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(pt.x, pt.y);
+          ctx.setLineDash([5, 4]);
+          ctx.strokeStyle = '#b45309';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // Geofence ring
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, isTarget ? 18 : 13, 0, Math.PI * 2);
+        ctx.fillStyle = isTarget ? 'rgba(217, 119, 6, 0.2)' : 'rgba(5, 150, 105, 0.16)';
+        ctx.fill();
+
+        // Pin dot
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, isTarget ? 7 : 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = isTarget ? '#d97706' : '#059669';
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Plant ID label
+        ctx.font = 'bold 10px sans-serif';
+        ctx.fillStyle = '#064e3b';
+        ctx.fillText(plant.id, pt.x + 10, pt.y + 3);
+      });
+
+      // Draw Current Live User Marker at Center
+      ctx.beginPath();
+      ctx.arc(cx, cy, 16, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(37, 99, 235, 0.18)';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+      ctx.fillStyle = '#2563eb';
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function captureGpsAndSaveSapling() {
+      const species = document.getElementById('gps-quick-species').value;
+      const site = document.getElementById('gps-quick-site').value.trim() || 'हरित वाटिका, हरिद्वार';
+      const photoFile = document.getElementById('gps-quick-photo').files[0];
+      if (!photoFile) return showToast(currentLang === 'hi' ? 'वास्तविक पौधे की फोटो चुनें' : 'Choose a real sapling photo');
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const response = await fetch('/api/plants', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authToken()}` },
+            body: JSON.stringify({ speciesKey: species, regionEn: site, regionHi: site, zone: site, lat: liveGpsState.lat, lng: liveGpsState.lng, planter: visitorSession?.name || 'Visitor', planterMobile: visitorSession?.phone || '', captureMode: 'Auto GPS', status: 'Healthy', photo: reader.result, note: `Real-time GPS capture (${liveGpsState.lat.toFixed(5)}, ${liveGpsState.lng.toFixed(5)})` })
+          });
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || 'GPS registration failed');
+          await loadVisitorPlantsFromApi();
+          await loadPublicMapPlants();
+          populateGpsTargetSelect();
+          renderGpsMapAndStats();
+          document.getElementById('gps-quick-photo').value = '';
+          showToast(currentLang === 'hi' ? `GPS से पौधा (${data.plant.id}) सहेजा गया।` : `GPS plant (${data.plant.id}) saved successfully.`);
+        } catch (error) { showToast(error.message); }
+      };
+      reader.readAsDataURL(photoFile);
+    }
+
+    // =====================================================================
+    // MODALS (Photo Update, New Sapling, Crisp Canvas QR Tag, Certificate)
+    // =====================================================================
+    function openModal(id) {
+      const modal = document.getElementById(id);
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeModal(id) {
+      const modal = document.getElementById(id);
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function previewSelectedImage(event, previewImgId, placeholderId) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = document.getElementById(previewImgId);
+        const placeholder = document.getElementById(placeholderId);
+        img.src = e.target.result;
+        img.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function openPhotoUpdateModal(plantId) {
+      const plant = userPlants.find(p => p.id === plantId);
+      if (!plant) return;
+
+      document.getElementById('update-plant-id').value = plant.id;
+      document.getElementById('photo-modal-subtitle').textContent = `${plant.id} • ${plant.species}`;
+      document.getElementById('update-geotag-text').textContent = `GPS: ${plant.coords} (सत्यापित)`;
+      document.getElementById('update-care-note').value = '';
+      document.getElementById('update-photo-input').value = '';
+      document.getElementById('update-photo-preview').classList.add('hidden');
+      document.getElementById('update-photo-placeholder').classList.remove('hidden');
+
+      openModal('photo-update-modal');
+    }
+
+    function handlePhotoUpdateSubmit(event) {
+      event.preventDefault();
+      const plantId = document.getElementById('update-plant-id').value;
+      const plant = userPlants.find(p => p.id === plantId);
+      if (!plant) return;
+
+      const previewImg = document.getElementById('update-photo-preview');
+      const careType = document.querySelector('input[name="careType"]:checked').value;
+      const customNote = document.getElementById('update-care-note').value.trim();
+
+      const nextHealth = Math.min(99, plant.healthPercent + 4);
+      if (!previewImg.classList.contains('hidden') && previewImg.src) {
+        plant.photoUrl = previewImg.src;
+      } else {
+        showToast(currentLang === 'hi' ? 'वास्तविक फोटो आवश्यक है' : 'A real photo is required');
+        return;
+      }
+
+      plant.healthPercent = nextHealth;
+      plant.status = 'thriving';
+      plant.stageLabelHi = 'स्वस्थ';
+      plant.stageLabelEn = 'Thriving';
+
+      plant.timeline.push({
+        date: '02 दिसम्बर 2026',
+        note: customNote ? `${careType} — ${customNote}` : `${careType} एवं फोटो सत्यापित`
+      });
+
+      userState.updatesCount += 1;
+      userState.basePoints += 40;
+
+      closeModal('photo-update-modal');
+      renderPlants();
+      renderLeaderboard();
+
+      showToast(
+        currentLang === 'hi'
+          ? `${plant.id} अपडेट सहेजा गया! +40 संकल्प अंक जुड़े।`
+          : `${plant.id} updated! +40 Green Points earned.`
+      );
+    }
+
+    function openNewPlantModal() {
+      document.getElementById('new-plant-form').reset();
+      document.getElementById('new-photo-preview').classList.add('hidden');
+      document.getElementById('new-photo-placeholder').classList.remove('hidden');
+      openModal('new-plant-modal');
+    }
+
+    function fetchRealGPS() {
+      if (!navigator.geolocation) {
+        showToast(currentLang === 'hi' ? 'इस डिवाइस में GPS उपलब्ध नहीं है' : 'GPS is not available on this device');
+        return;
+      }
+      navigator.geolocation.getCurrentPosition((position) => {
+        const lat = position.coords.latitude.toFixed(4);
+        const lng = position.coords.longitude.toFixed(4);
+        document.getElementById('new-gps-coords').textContent = `निर्देशांक: ${lat}° N, ${lng}° E (GPS लॉक)`;
+        showToast(currentLang === 'hi' ? 'वास्तविक GPS लोकेशन प्राप्त हो गई!' : 'Real GPS location captured!');
+      }, () => {
+        showToast(currentLang === 'hi' ? 'GPS अनुमति आवश्यक है' : 'GPS permission is required');
+      }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+    }
+
+    function handleNewPlantSubmit(event) {
+      event.preventDefault();
+      const species = document.getElementById('new-species').value;
+      const location = document.getElementById('new-location').value.trim();
+      const coordsRaw = document.getElementById('new-gps-coords').textContent.replace('निर्देशांक: ', '').replace(' (GPS लॉक)', '');
+      const previewImg = document.getElementById('new-photo-preview');
+
+      if (previewImg.classList.contains('hidden') || !previewImg.src) {
+        showToast(currentLang === 'hi' ? 'वास्तविक पौधे की फोटो आवश्यक है' : 'A real sapling photo is required');
+        return;
+      }
+
+      const nextNum = 1120 + userPlants.length;
+      const newId = `HS-PL-${nextNum}`;
+
+      const photoUrl = previewImg.src;
+
+      const [latText, lngText] = coordsRaw.split(',');
+      const lat = parseFloat(latText);
+      const lng = parseFloat(lngText);
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+        showToast(currentLang === 'hi' ? 'पहले वास्तविक GPS लोकेशन प्राप्त करें' : 'Capture a real GPS location first');
+        return;
+      }
+
+      fetch('/api/plants', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authToken()}` },
+        body: JSON.stringify({
+          speciesKey: species,
+          regionEn: location,
+          regionHi: location,
+          zone: location,
+          lat,
+          lng,
+          planter: 'Visitor',
+          guardKey: 'Tree Guard',
+          captureMode: 'Auto GPS',
+          dateStr: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
+          status: 'Healthy',
+          synced: true,
+          note: 'Registered from visitor application',
+          photo: photoUrl
+        })
+      }).then(async (response) => {
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Registration failed');
+        const p = data.plant;
+        userPlants.unshift({
+          id: p.id,
+          species: p.speciesKey || species,
+          plantedDate: p.dateStr,
+          location: p.regionEn || location,
+          coords: `${p.lat}° N, ${p.lng}° E`,
+          lat: p.lat,
+          lng: p.lng,
+          status: 'thriving',
+          stageLabelHi: 'स्वस्थ',
+          stageLabelEn: 'Thriving',
+          healthPercent: 90,
+          photoUrl: p.photo || photoUrl,
+          timeline: [{ date: p.dateStr, note: 'नया पौधा रोपित एवं पंजीकृत' }]
+        });
+        userState.saplingsCount += 1;
+        userState.updatesCount += 1;
+        userState.basePoints += 100;
+        closeModal('new-plant-modal');
+        renderPlants();
+        renderLeaderboard();
+        populateGpsTargetSelect();
+        showToast(currentLang === 'hi' ? `पौधा (${p.id}) सफलतापूर्वक दर्ज हुआ।${data.certificate?.firstPlant ? ' पहली बार का प्रमाण-पत्र जारी हुआ।' : ''}` : `Sapling (${p.id}) registered successfully.${data.certificate?.firstPlant ? ' First-plant certificate issued.' : ''}`);
+      }).catch((error) => {
+        console.error('[Visitor API] Registration failed:', error);
+        showToast(currentLang === 'hi' ? 'पौधा दर्ज नहीं हो सका' : 'Could not register sapling');
+      });
+      return;
+
+      userPlants.unshift({
+        id: newId,
+        species: species,
+        plantedDate: '02 दिसम्बर 2026',
+        location: location,
+        coords: coordsRaw,
+        lat: liveGpsState.lat,
+        lng: liveGpsState.lng,
+        status: 'thriving',
+        stageLabelHi: 'स्वस्थ',
+        stageLabelEn: 'Thriving',
+        healthPercent: 90,
+        photoUrl: photoUrl,
+        timeline: [
+          { date: '02 दिसम्बर 2026', note: 'नया पौधा रोपित एवं पंजीकृत' }
+        ]
+      });
+
+      userState.saplingsCount += 1;
+      userState.updatesCount += 1;
+      userState.basePoints += 100;
+
+      closeModal('new-plant-modal');
+      renderPlants();
+      renderLeaderboard();
+
+      showToast(
+        currentLang === 'hi'
+          ? `नया पौधा (${newId}) दर्ज हुआ (+100 संकल्प अंक)।`
+          : `Sapling (${newId}) registered (+100 Green Points).`
+      );
+    }
+
+    // Standards-compliant QR Code Generator + Downloadable PNG
+    function openQrModal(plantId) {
+      const plant = userPlants.find(p => p.id === plantId);
+      if (!plant) return;
+
+      document.getElementById('qr-species-title').textContent = plant.species;
+      document.getElementById('qr-location-sub').textContent = plant.location;
+      document.getElementById('qr-plant-id-text').textContent = plant.id;
+
+      const container = document.getElementById('qr-code-container');
+      const appLink = (window.location.origin && window.location.origin !== 'null')
+        ? `${window.location.origin}/`
+        : 'https://anotherearth.taila10c0b.ts.net/';
+      const recordLink = `${appLink}api/plants/${encodeURIComponent(plant.id)}`;
+      // Keep the QR payload within the QR standard capacity. The linked API
+      // record contains the complete plant, caretaker, planter, date and GPS data.
+      const payload = recordLink;
+      if (window.QRCode && container) {
+        container.innerHTML = '';
+        new QRCode(container, { text: payload, width: 280, height: 280, colorDark: '#022c22', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+      } else {
+        showToast(currentLang === 'hi' ? 'QR सेवा लोड नहीं हुई' : 'QR service could not be loaded');
+      }
+
+      openModal('qr-modal');
+    }
+
+    function downloadQrPng() {
+      const container = document.getElementById('qr-code-container');
+      const plantId = document.getElementById('qr-plant-id-text').textContent;
+      const canvas = container?.querySelector('canvas');
+      const image = container?.querySelector('img');
+      const link = document.createElement('a');
+      link.download = `${plantId}-QR-Tag.png`;
+      link.href = canvas ? canvas.toDataURL('image/png') : (image ? image.src : '');
+      if (!link.href) return showToast(currentLang === 'hi' ? 'QR कोड उपलब्ध नहीं है' : 'QR code is not available');
+      link.click();
+      showToast(currentLang === 'hi' ? `${plantId} QR PNG डाउनलोड हुआ!` : `${plantId} QR PNG downloaded!`);
+    }
+
+    function openCertModal() {
+      syncCertificateFields();
+      openModal('cert-modal');
+    }
+
+    function printCertificate() {
+      syncCertificateFields();
+      openModal('cert-modal');
+      setTimeout(() => {
+        window.print();
+      }, 250);
+    }
+
+    let authMode = 'login';
+    let authRequired = false;
+    let visitorSession = JSON.parse(localStorage.getItem('sankalp_visitor_user') || 'null');
+    let allPlants = [];
+    const authToken = () => localStorage.getItem('sankalp_visitor_token');
+
+    function openAuthModal(mode = 'login') {
+      authMode = mode;
+      document.getElementById('auth-modal').classList.remove('hidden');
+      document.getElementById('auth-modal').classList.add('flex');
+      document.getElementById('auth-close-btn').classList.toggle('hidden', authRequired);
+      updateAuthModal();
+      lucide.createIcons();
+    }
+    function closeAuthModal() {
+      if (authRequired) return;
+      document.getElementById('auth-modal').classList.add('hidden');
+      document.getElementById('auth-modal').classList.remove('flex');
+    }
+    function switchAuthMode() { authMode = authMode === 'login' ? 'register' : 'login'; updateAuthModal(); }
+    function setAuthMode(mode) { authMode = mode; updateAuthModal(); }
+    function updateAuthModal() {
+      const register = authMode === 'register';
+      document.getElementById('auth-title').textContent = register ? 'रजिस्टर करें' : 'लॉगिन';
+      document.getElementById('auth-subtitle').textContent = register ? 'अपना संकल्प खाता बनाएं' : 'अपने संकल्प खाते में प्रवेश करें';
+      document.getElementById('auth-name-field').classList.toggle('hidden', !register);
+      document.getElementById('auth-name').required = register;
+      document.getElementById('auth-password').autocomplete = register ? 'new-password' : 'current-password';
+      document.getElementById('auth-submit').textContent = register ? 'खाता बनाएं' : 'लॉगिन करें';
+      document.getElementById('auth-login-tab').classList.toggle('active', !register);
+      document.getElementById('auth-register-tab').classList.toggle('active', register);
+    }
+    function updateAuthControls() {
+      const loggedIn = Boolean(visitorSession);
+      document.getElementById('auth-login-btn').classList.toggle('hidden', loggedIn);
+      document.getElementById('auth-register-btn').classList.toggle('hidden', loggedIn);
+      const userButton = document.getElementById('auth-user-btn');
+      userButton.classList.toggle('hidden', !loggedIn);
+      if (loggedIn) userButton.textContent = `${visitorSession.name} • ${visitorSession.userCode || ''} • लॉगआउट`;
+    }
+    async function submitAuth(event) {
+      event.preventDefault();
+      const body = { phone: document.getElementById('auth-phone').value.replace(/\D/g, ''), password: document.getElementById('auth-password').value };
+      if (authMode === 'register') body.name = document.getElementById('auth-name').value.trim();
+      const error = document.getElementById('auth-error');
+      error.classList.add('hidden');
+      try {
+        const response = await fetch(`/api/auth/${authMode}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Authentication failed');
+        visitorSession = data.user;
+        authRequired = false;
+        localStorage.setItem('sankalp_visitor_user', JSON.stringify(data.user));
+        localStorage.setItem('sankalp_visitor_token', data.token);
+        updateAuthControls();
+        closeAuthModal();
+        showToast(authMode === 'register' ? `खाता बन गया। आपका User ID: ${data.user.userCode}` : 'लॉगिन सफल रहा');
+      } catch (err) { error.textContent = err.message; error.classList.remove('hidden'); }
+    }
+    async function logoutVisitor() {
+      const token = authToken();
+      if (token) await fetch('/api/auth/logout', { method: 'POST', headers: { Authorization: `Bearer ${token}` } }).catch(() => {});
+      localStorage.removeItem('sankalp_visitor_token');
+      localStorage.removeItem('sankalp_visitor_user');
+      visitorSession = null;
+      authRequired = true;
+      updateAuthControls();
+      openAuthModal('login');
+      showToast('लॉगआउट सफल रहा');
+    }
+    async function restoreVisitorSession() {
+      const token = authToken();
+      if (!token) {
+        authRequired = true;
+        updateAuthControls();
+        openAuthModal('login');
+        return;
+      }
+      try {
+        const response = await fetch('/api/auth/me', { headers: { Authorization: `Bearer ${token}` } });
+        if (!response.ok) throw new Error('expired');
+        visitorSession = (await response.json()).user;
+        localStorage.setItem('sankalp_visitor_user', JSON.stringify(visitorSession));
+      } catch (_) {
+        localStorage.removeItem('sankalp_visitor_token');
+        localStorage.removeItem('sankalp_visitor_user');
+        visitorSession = null;
+        authRequired = true;
+        openAuthModal('login');
+      }
+      updateAuthControls();
+    }
+
+    async function loadPublicMapPlants() {
+      try {
+        const response = await fetch('/api/plants');
+        if (!response.ok) return;
+        const data = await response.json();
+        const records = Array.isArray(data) ? data : (data.plants || []);
+        allPlants = records.map((p) => ({ id: p.id, species: p.speciesKey || p.customSpecies || 'Sapling', location: p.regionEn || p.zone || 'Plantation site', coords: `${p.lat}° N, ${p.lng}° E`, lat: Number(p.lat) || 0, lng: Number(p.lng) || 0, plantedDate: p.dateStr || '', status: p.status || 'Healthy', photoUrl: p.photo || '' }));
+        if (currentWorkspace === 'gps') renderGpsMapAndStats();
+      } catch (error) { console.warn('[Visitor API] Public map plants unavailable:', error); }
+    }
+
+    async function loadVisitorPlantsFromApi() {
+      try {
+        const response = await fetch('/api/plants?mine=1', { headers: { Authorization: `Bearer ${authToken()}` } });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        const records = Array.isArray(data) ? data : (data.plants || []);
+        if (!records.length) {
+          userPlants = [];
+          renderPlants();
+          populateGpsTargetSelect();
+          return;
+        }
+        userPlants = records.map((p) => ({
+          id: p.id,
+          species: p.speciesKey || p.customSpecies || 'Sapling',
+          plantedDate: p.dateStr || '',
+          location: p.regionEn || p.zone || 'Plantation site',
+          coords: `${p.lat}° N, ${p.lng}° E`,
+          lat: Number(p.lat) || 0,
+          lng: Number(p.lng) || 0,
+          planter: p.planter || '',
+          planterAddress: p.planterAddress || '',
+          planterMobile: p.planterMobile || '',
+          guardianName: p.guardianName || '',
+          guardKey: p.guardKey || '',
+          status: String(p.status || '').toLowerCase().includes('care') ? 'care_due' : 'thriving',
+          stageLabelHi: String(p.status || '').toLowerCase().includes('care') ? 'देखभाल आवश्यक' : 'स्वस्थ',
+          stageLabelEn: String(p.status || '').toLowerCase().includes('care') ? 'Needs Care' : 'Thriving',
+          healthPercent: String(p.status || '').toLowerCase().includes('care') ? 70 : 92,
+          photoUrl: p.photo || '',
+          timeline: [{ date: p.dateStr || '', note: p.note || 'Plantation record' }]
+        }));
+        allPlants = [...userPlants];
+        try {
+          const publicResponse = await fetch('/api/plants');
+          if (publicResponse.ok) {
+            const publicData = await publicResponse.json();
+            const publicRecords = Array.isArray(publicData) ? publicData : (publicData.plants || []);
+            allPlants = publicRecords.map((p) => ({
+              id: p.id,
+              species: p.speciesKey || p.customSpecies || 'Sapling',
+              location: p.regionEn || p.zone || 'Plantation site',
+              coords: `${p.lat}° N, ${p.lng}° E`,
+              lat: Number(p.lat) || 0,
+              lng: Number(p.lng) || 0,
+              plantedDate: p.dateStr || '',
+              status: p.status || 'Healthy',
+              photoUrl: p.photo || ''
+            }));
+          }
+        } catch (publicError) { console.warn('[Visitor API] Public map plants unavailable:', publicError); }
+        userState.saplingsCount = userPlants.length;
+        renderPlants();
+        renderLeaderboard();
+        populateGpsTargetSelect();
+        renderGpsMapAndStats();
+      } catch (error) {
+        console.warn('[Visitor API] Could not load plants:', error);
+        if (error.message === 'HTTP 401') {
+          userPlants = [];
+          renderPlants();
+          populateGpsTargetSelect();
+        }
+      }
+    }
+
+    // Initialize Application
+    window.addEventListener('DOMContentLoaded', () => {
+      renderLeaderboard();
+      renderPlants();
+      renderPledges();
+      syncCertificateFields();
+      populateGpsTargetSelect();
+      renderGpsMapAndStats();
+      lucide.createIcons();
+      openVisitorPage('dashboard');
+      restoreVisitorSession();
+      loadVisitorPlantsFromApi();
+      loadPublicMapPlants();
+
+      startRealGpsTracking();
+      window.addEventListener('resize', () => {
+        if (currentWorkspace === 'gps') renderGpsMapAndStats();
+      });
+    });
+  </script>
+</body>
+</html>

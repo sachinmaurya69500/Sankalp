@@ -1,0 +1,26 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: flask_backend/Dockerfile
+    container_name: sankalp_web_tracker
+    restart: unless-stopped
+    ports:
+      - "8088:8088"
+    environment:
+      PORT: 8088
+      HOST: "0.0.0.0"
+      PUBLIC_DIR: /app/public
+      UPLOADS_DIR: /app/uploads
+      DB_PATH: /app/flask_backend/sankalp.db
+    volumes:
+      - ./uploads:/app/uploads
+      - ./flask_backend:/app/flask_backend
+      - ./flask_backend/app.py:/app/app.py
+      - ./app/public:/app/public
+    networks:
+      - sankalp-net
+
+networks:
+  sankalp-net:
+    driver: bridge

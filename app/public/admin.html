@@ -1,0 +1,1715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Sankalp — Admin Command Center & Audit Dashboard</title>
+    <link rel="icon" type="image/png" href="/icons/icon-192.png">
+
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Noto+Serif+Devanagari:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', '"Noto Sans Devanagari"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        forest: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            200: '#bbf7d0',
+                            300: '#86efac',
+                            400: '#4ade80',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                            950: '#052e16',
+                        },
+                        amber: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- Leaflet GIS CSS & JS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', sans-serif;
+            background-color: #090d16;
+            color: #f1f5f9;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Custom Scrollbar for sleek command center */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090d16;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+        .leaflet-container {
+            background: #0b1120 !important;
+            font-family: inherit;
+        }
+        .glow-emerald {
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.15);
+        }
+        .glow-amber {
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.18);
+        }
+        /* Prevent text collisions in compact Android WebViews. */
+        *, *::before, *::after { box-sizing: border-box; }
+        button, input, select, textarea { font: inherit; }
+        button { min-height: 40px; line-height: 1.25; white-space: normal; }
+        header > div { flex-wrap: wrap; row-gap: 0.5rem; }
+        header > div > div:first-child { min-width: 0; }
+        header > div > div:last-child { flex-wrap: wrap; justify-content: flex-end; }
+        @media (max-width: 480px) {
+            header > div { align-items: flex-start; }
+            header > div > div:last-child { gap: 0.35rem; }
+            header > div > div:last-child > button:first-child,
+            header > div > div:last-child > div { display: none; }
+            header h1 { line-height: 1.2; }
+            nav button { min-height: 44px; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-emerald-500 selection:text-slate-950">
+
+    <!-- ==================== TOP NAVIGATION BAR ==================== -->
+    <header class="bg-slate-950/90 backdrop-blur-md sticky top-0 z-40 border-b border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+            <!-- Brand Logo & Title -->
+            <div class="flex items-center gap-3">
+                <div onclick="openTreePledgeModal()" class="group flex items-center gap-2.5 cursor-pointer select-none" title="पौधे का मूल्य एवं सद्वाक्य">
+                    <div class="w-10 h-10 rounded-2xl bg-white p-1 border border-emerald-400/40 flex items-center justify-center shadow-lg shadow-emerald-950/50 group-hover:scale-105 transition shrink-0">
+                        <img src="icons/sankalp_logo.png" alt="Sankalp Logo" class="w-full h-full object-contain">
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-base sm:text-lg font-extrabold text-white tracking-tight flex items-center gap-1.5 group-hover:text-emerald-300 transition-colors">
+                                Sankalp <span class="text-amber-400 font-mono text-xs px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/30">ADMIN</span>
+                            </h1>
+                        </div>
+                        <p class="text-[11px] text-slate-400 hidden sm:block">Mission Command, Anti-Fraud & Geo-Verification Center</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Controls -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Inspiration & Tree Value Popup Button -->
+                <button type="button" onclick="openTreePledgeModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-forest-950 hover:bg-forest-900 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition cursor-pointer" title="पौधे का मूल्य एवं सद्वाक्य">
+                    <i data-lucide="book-open" class="w-4 h-4 text-amber-300"></i>
+                    <span class="hidden sm:inline">सद्वाक्य</span>
+                </button>
+
+                <!-- Database Live Badge -->
+                <div class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-mono text-slate-300">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] animate-pulse"></span>
+                    <span>PostgreSQL :5435</span>
+                </div>
+
+                <!-- Export CSV Quick Button -->
+                <button onclick="downloadCSVExport()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/30 text-emerald-300 text-xs font-extrabold cursor-pointer transition">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Export CSV</span>
+                </button>
+
+                <!-- Switch to Public Tracker -->
+                <a href="/" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 transition" title="Go to Mobile Field App">
+                    <i data-lucide="smartphone" class="w-4 h-4 text-emerald-400"></i>
+                    <span class="hidden sm:inline">Volunteer App</span>
+                </a>
+
+                <!-- Lock Session Button -->
+                <button onclick="lockAdminSession()" id="btn-lock-session" class="p-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 cursor-pointer transition" title="Lock & Secure Console">
+                    <i data-lucide="lock" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Global Live Volunteer Broadcast Banner (if active) -->
+        <div id="live-broadcast-bar" class="hidden bg-gradient-to-r from-amber-600 via-amber-500 to-amber-600 text-slate-950 px-4 py-2 text-xs font-extrabold flex items-center justify-between shadow-md">
+            <div class="flex items-center gap-2 max-w-7xl mx-auto w-full">
+                <i data-lucide="megaphone" class="w-4 h-4 shrink-0"></i>
+                <span id="broadcast-bar-text" class="truncate font-mono"></span>
+                <button onclick="clearBroadcast()" class="ml-auto underline text-[11px] font-bold hover:text-white cursor-pointer shrink-0">Dismiss Broadcast</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT WRAPPER ==================== -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 w-full space-y-6 flex-1">
+
+        <!-- ==================== KPI METRICS OVERVIEW STRIP ==================== -->
+        <section class="grid grid-cols-2 lg:grid-cols-6 gap-3 sm:gap-4">
+            <!-- Metric 1: Total Mission Count -->
+            <div class="p-4 rounded-3xl bg-slate-900/90 border border-slate-800 shadow-sm relative overflow-hidden group">
+                <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Mission Total</div>
+                <div class="text-2xl sm:text-3xl font-extrabold text-white mt-1 font-mono" id="kpi-total-planted">42,853</div>
+                <div class="flex items-center gap-1.5 text-[11px] text-emerald-400 mt-1 font-semibold">
+                    <span id="kpi-target-pct">42.85%</span> of 100K Goal
+                </div>
+                <div class="w-full bg-slate-800 h-1.5 rounded-full mt-3 overflow-hidden">
+                    <div id="kpi-progress-bar" class="bg-gradient-to-r from-emerald-500 to-emerald-400 h-full rounded-full" style="width: 42.85%"></div>
+                </div>
+            </div>
+
+            <!-- Metric 2: Verified Submissions -->
+            <div class="p-4 rounded-3xl bg-slate-900/90 border border-slate-800 shadow-sm relative overflow-hidden">
+                <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Verified Records</div>
+                <div class="text-2xl sm:text-3xl font-extrabold text-emerald-400 mt-1 font-mono" id="kpi-verified-count">0</div>
+                <div class="text-[11px] text-slate-400 mt-1 flex items-center gap-1">
+                    <i data-lucide="check-circle" class="w-3.5 h-3.5 text-emerald-400"></i>
+                    <span>Official Registry</span>
+                </div>
+            </div>
+
+            <!-- Metric 3: Flagged for Review -->
+            <div class="p-4 rounded-3xl bg-slate-900/90 border border-slate-800 shadow-sm relative overflow-hidden">
+                <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Flagged Queue</div>
+                <div class="text-2xl sm:text-3xl font-extrabold text-amber-400 mt-1 font-mono" id="kpi-flagged-count">0</div>
+                <div class="text-[11px] text-amber-300 mt-1 flex items-center gap-1">
+                    <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i>
+                    <span>Requires Audit</span>
+                </div>
+            </div>
+
+            <!-- Metric 4: Survival Rate -->
+            <div class="p-4 rounded-3xl bg-slate-900/90 border border-slate-800 shadow-sm relative overflow-hidden">
+                <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Survival Health</div>
+                <div class="text-2xl sm:text-3xl font-extrabold text-sky-400 mt-1 font-mono" id="kpi-survival-rate">94.2%</div>
+                <div class="text-[11px] text-slate-400 mt-1 flex items-center gap-1">
+                    <i data-lucide="heart-pulse" class="w-3.5 h-3.5 text-rose-400"></i>
+                    <span>Field Verified</span>
+                </div>
+            </div>
+
+            <!-- Metric 5: Active Volunteers -->
+            <div class="p-4 rounded-3xl bg-slate-900/90 border border-slate-800 shadow-sm relative overflow-hidden">
+                <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Planters / Volunteers</div>
+                <div class="text-2xl sm:text-3xl font-extrabold text-indigo-400 mt-1 font-mono" id="kpi-volunteers-count">3,129</div>
+                <div class="text-[11px] text-slate-400 mt-1 flex items-center gap-1">
+                    <i data-lucide="users" class="w-3.5 h-3.5 text-indigo-400"></i>
+                    <span>Unique Planters</span>
+                </div>
+            </div>
+
+            <!-- Metric 6: Manual GPS Uploads -->
+            <div class="p-4 rounded-3xl bg-slate-900/90 border border-slate-800 shadow-sm relative overflow-hidden">
+                <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Manual Uploads</div>
+                <div class="text-2xl sm:text-3xl font-extrabold text-purple-400 mt-1 font-mono" id="kpi-manual-count">0</div>
+                <div class="text-[11px] text-slate-400 mt-1 flex items-center gap-1">
+                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-purple-400"></i>
+                    <span>Gallery Submissions</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== DASHBOARD TAB NAVIGATION ==================== -->
+        <nav class="flex items-center gap-2 border-b border-slate-800 pb-2 overflow-x-auto">
+            <button onclick="switchAdminTab('audit')" id="tab-btn-audit" class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-extrabold bg-emerald-600 text-white shadow-sm cursor-pointer transition whitespace-nowrap">
+                <i data-lucide="list-checks" class="w-4 h-4"></i>
+                <span>1. Submission Audit Queue</span>
+            </button>
+            <button onclick="switchAdminTab('map')" id="tab-btn-map" class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-900 text-slate-400 hover:text-white border border-slate-800 cursor-pointer transition whitespace-nowrap">
+                <i data-lucide="map" class="w-4 h-4"></i>
+                <span>2. Interactive GIS Corridor</span>
+            </button>
+            <button onclick="switchAdminTab('geofence')" id="tab-btn-geofence" class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-900 text-slate-400 hover:text-white border border-slate-800 cursor-pointer transition whitespace-nowrap">
+                <i data-lucide="radar" class="w-4 h-4"></i>
+                <span>3. Geofence & Anti-Fraud</span>
+            </button>
+            <button onclick="switchAdminTab('analytics')" id="tab-btn-analytics" class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-900 text-slate-400 hover:text-white border border-slate-800 cursor-pointer transition whitespace-nowrap">
+                <i data-lucide="pie-chart" class="w-4 h-4"></i>
+                <span>4. Regional & Species Analytics</span>
+            </button>
+            <button onclick="switchAdminTab('broadcast')" id="tab-btn-broadcast" class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-900 text-slate-400 hover:text-white border border-slate-800 cursor-pointer transition whitespace-nowrap">
+                <i data-lucide="sliders" class="w-4 h-4"></i>
+                <span>5. Broadcast & Calibration</span>
+            </button>
+        </nav>
+
+        <!-- ==================== TAB 1: AUDIT QUEUE & PHOTO REVIEW ==================== -->
+        <section id="panel-audit" class="space-y-4">
+            <!-- Filter & Action Strip -->
+            <div class="bg-slate-900/80 p-4 rounded-3xl border border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2.5 flex-1 min-w-[280px]">
+                    <!-- Search Input -->
+                    <div class="relative flex-1 min-w-[220px]">
+                        <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500"></i>
+                        <input type="text" id="filter-search" oninput="renderAuditTable()" placeholder="Search ID, Volunteer, Species, or Region..." class="w-full pl-9 pr-4 py-2 bg-slate-950 border border-slate-700/80 rounded-2xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition">
+                    </div>
+                    <!-- Audit Status Filter -->
+                    <select id="filter-audit-status" onchange="renderAuditTable()" class="bg-slate-950 border border-slate-700/80 rounded-2xl px-3 py-2 text-xs text-slate-300 focus:outline-none focus:border-emerald-500 cursor-pointer">
+                        <option value="ALL">All Audit Statuses</option>
+                        <option value="Flagged">⚠️ Flagged for Review</option>
+                        <option value="Verified">✓ Verified Authentic</option>
+                    </select>
+                    <!-- Health Filter -->
+                    <select id="filter-health-status" onchange="renderAuditTable()" class="bg-slate-950 border border-slate-700/80 rounded-2xl px-3 py-2 text-xs text-slate-300 focus:outline-none focus:border-emerald-500 cursor-pointer">
+                        <option value="ALL">All Health</option>
+                        <option value="Healthy">Healthy Only</option>
+                        <option value="Needs Care">Needs Care Only</option>
+                    </select>
+                </div>
+
+                <!-- Bulk Actions -->
+                <div class="flex items-center gap-2">
+                    <button onclick="bulkApproveFlagged()" class="px-3.5 py-2 rounded-2xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-xs font-extrabold flex items-center gap-1.5 cursor-pointer transition">
+                        <i data-lucide="check-check" class="w-4 h-4"></i>
+                        <span>Bulk Approve All Flagged</span>
+                    </button>
+                    <button onclick="refreshData()" class="p-2 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer transition" title="Refresh from PostgreSQL">
+                        <i data-lucide="refresh-cw" class="w-4 h-4" id="icon-refresh"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Audit Table Card -->
+            <div class="bg-slate-900/90 rounded-3xl border border-slate-800 shadow-xl overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-950 text-slate-400 border-b border-slate-800 font-bold uppercase tracking-wider text-[11px]">
+                                <th class="py-3.5 px-4">Sapling Photo & ID</th>
+                                <th class="py-3.5 px-4">Species & Planter</th>
+                                <th class="py-3.5 px-4">Region & Coordinates</th>
+                                <th class="py-3.5 px-4">Health</th>
+                                <th class="py-3.5 px-4">Audit Status</th>
+                                <th class="py-3.5 px-4 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="audit-table-body" class="divide-y divide-slate-800/80 bg-slate-900/50">
+                            <!-- Injected dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: INTERACTIVE GIS MAP ==================== -->
+        <section id="panel-map" class="hidden space-y-4">
+            <div class="bg-slate-900/90 rounded-3xl border border-slate-800 overflow-hidden shadow-xl">
+                <!-- Map Header Controls -->
+                <div class="p-4 bg-slate-950 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="layers" class="w-4 h-4 text-emerald-400"></i>
+                        <h3 class="text-sm font-extrabold text-white">Live GIS Plantation Corridor (Haridwar–Rishikesh–Dehradun)</h3>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-bold">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Verified Authentic
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 text-[11px] font-bold">
+                            <span class="w-2 h-2 rounded-full bg-amber-400"></span> Flagged Anomaly
+                        </span>
+                        <button onclick="resetMapView()" class="px-3 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold cursor-pointer">
+                            Center Corridor
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Leaflet Map Canvas -->
+                <div id="admin-map" class="w-full h-[520px]"></div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: GEOFENCE & ANTI-FRAUD SCANNER ==================== -->
+        <section id="panel-geofence" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Left 5 Cols: Config Parameters -->
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="bg-slate-900/90 p-5 rounded-3xl border border-slate-800 space-y-4">
+                        <div class="flex items-center gap-2.5 text-amber-400">
+                            <i data-lucide="shield-alert" class="w-5 h-5"></i>
+                            <h3 class="text-sm font-extrabold text-white">Geofence Guardrail Rules</h3>
+                        </div>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Automatically identifies and flags saplings logged outside the authorized Haridwar–Rishikesh–Dehradun conservation radius or submitted via gallery upload without live satellite lock.
+                        </p>
+
+                        <!-- Center Lat/Lng Inputs -->
+                        <div class="space-y-3 pt-2">
+                            <div>
+                                <label class="text-xs font-bold text-slate-300">Corridor Epicenter (Haridwar Shantikunj)</label>
+                                <div class="grid grid-cols-2 gap-2 mt-1">
+                                    <input type="number" id="cfg-center-lat" step="0.0001" value="29.9835" class="bg-slate-950 border border-slate-700 px-3 py-2 rounded-xl text-xs font-mono text-white focus:outline-none focus:border-amber-400">
+                                    <input type="number" id="cfg-center-lng" step="0.0001" value="78.1872" class="bg-slate-950 border border-slate-700 px-3 py-2 rounded-xl text-xs font-mono text-white focus:outline-none focus:border-amber-400">
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between items-center text-xs font-bold">
+                                    <span class="text-slate-300">Allowed Perimeter Radius</span>
+                                    <span class="text-amber-400 font-mono" id="val-radius-disp">65 km</span>
+                                </div>
+                                <input type="range" id="cfg-radius-km" min="10" max="250" step="5" value="65" oninput="document.getElementById('val-radius-disp').textContent = this.value + ' km'; updateGeofenceCirclePreview();" class="w-full accent-amber-500 mt-1 cursor-pointer">
+                            </div>
+
+                            <!-- Flag Manual Toggle -->
+                            <div class="pt-2 flex items-center justify-between p-3 rounded-2xl bg-slate-950 border border-slate-800">
+                                <div>
+                                    <div class="text-xs font-extrabold text-white">Audit Manual Gallery Uploads</div>
+                                    <div class="text-[11px] text-slate-500">Flag entries without real-time GPS sensor verification</div>
+                                </div>
+                                <input type="checkbox" id="cfg-flag-manual" checked class="w-4 h-4 accent-amber-500 cursor-pointer">
+                            </div>
+                        </div>
+
+                        <!-- Run Scan Button -->
+                        <div class="pt-2 space-y-2">
+                            <button onclick="runLiveGeofenceScan()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 text-xs font-extrabold uppercase tracking-wider shadow-lg shadow-amber-950/40 cursor-pointer flex items-center justify-center gap-2 transition">
+                                <i data-lucide="radar" class="w-4 h-4"></i>
+                                <span>Execute Anomaly & Fraud Scan</span>
+                            </button>
+                            <button onclick="saveGeofenceSettings()" class="w-full py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold cursor-pointer transition">
+                                Save Policy as Default
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right 7 Cols: Scan Results & Map Preview -->
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="bg-slate-900/90 p-5 rounded-3xl border border-slate-800 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h4 class="text-xs font-extrabold text-white uppercase tracking-wider">Corridor Boundary Preview</h4>
+                            <span class="text-[11px] text-slate-400 font-mono" id="scan-last-run-lbl">Ready for scan</span>
+                        </div>
+                        <div id="geofence-preview-map" class="w-full h-80 rounded-2xl overflow-hidden border border-slate-800"></div>
+                        <div id="scan-results-box" class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 text-xs text-slate-300 space-y-1">
+                            <div class="font-extrabold text-white">Anti-Fraud Engine Status: Active</div>
+                            <p class="text-slate-400 text-[11px]">Click 'Execute Anomaly & Fraud Scan' to evaluate all registered coordinates against the Haridwar green corridor boundary.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: REGIONAL & SPECIES ANALYTICS ==================== -->
+        <section id="panel-analytics" class="hidden space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Species Distribution Breakdown -->
+                <div class="bg-slate-900/90 p-6 rounded-3xl border border-slate-800 space-y-4 shadow-xl">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <div class="flex items-center gap-2 text-emerald-400">
+                            <i data-lucide="sprout" class="w-5 h-5"></i>
+                            <h3 class="text-sm font-extrabold text-white">Botanical Species Breakdown</h3>
+                        </div>
+                        <span class="text-xs text-slate-400 font-mono font-bold" id="analytics-total-species-count"></span>
+                    </div>
+                    <div id="analytics-species-bars" class="space-y-3">
+                        <!-- Injected dynamically -->
+                    </div>
+                </div>
+
+                <!-- Top Field Volunteers Leaderboard -->
+                <div class="bg-slate-900/90 p-6 rounded-3xl border border-slate-800 space-y-4 shadow-xl">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <div class="flex items-center gap-2 text-amber-400">
+                            <i data-lucide="award" class="w-5 h-5"></i>
+                            <h3 class="text-sm font-extrabold text-white">Top Field Planters Leaderboard</h3>
+                        </div>
+                        <span class="text-xs text-slate-400 font-mono">Ranked by Plantings</span>
+                    </div>
+                    <div id="analytics-volunteers-list" class="divide-y divide-slate-800/80">
+                        <!-- Injected dynamically -->
+                    </div>
+                </div>
+
+                <!-- Regional Zone Performance -->
+                <div class="bg-slate-900/90 p-6 rounded-3xl border border-slate-800 space-y-4 shadow-xl">
+                    <div class="flex items-center gap-2 text-indigo-400 border-b border-slate-800 pb-3">
+                        <i data-lucide="map-pin" class="w-5 h-5"></i>
+                        <h3 class="text-sm font-extrabold text-white">Regional Corridor Distribution</h3>
+                    </div>
+                    <div id="analytics-regions-bars" class="space-y-3">
+                        <!-- Injected dynamically -->
+                    </div>
+                </div>
+
+                <!-- Tree Protection Guard Distribution -->
+                <div class="bg-slate-900/90 p-6 rounded-3xl border border-slate-800 space-y-4 shadow-xl">
+                    <div class="flex items-center gap-2 text-purple-400 border-b border-slate-800 pb-3">
+                        <i data-lucide="shield" class="w-5 h-5"></i>
+                        <h3 class="text-sm font-extrabold text-white">Sapling Protection Types</h3>
+                    </div>
+                    <div id="analytics-guards-bars" class="space-y-3">
+                        <!-- Injected dynamically -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 5: BROADCAST & CALIBRATION ==================== -->
+        <section id="panel-broadcast" class="hidden space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Card 1: Volunteer Alert Broadcast -->
+                <div class="bg-slate-900/90 p-6 rounded-3xl border border-slate-800 space-y-4 shadow-xl">
+                    <div class="flex items-center gap-2.5 text-amber-400">
+                        <i data-lucide="megaphone" class="w-5 h-5"></i>
+                        <h3 class="text-sm font-extrabold text-white">Live Field Announcement Broadcast</h3>
+                    </div>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        Push an urgent headline announcement banner across all volunteer mobile devices and web browsers in real-time.
+                    </p>
+                    <div class="space-y-3 pt-1">
+                        <textarea id="input-broadcast-msg" rows="3" placeholder="e.g., Attention Sector 4: Evening watering drive starts at 4:30 PM near Gayatri Vatika!" class="w-full rounded-2xl bg-slate-950 border border-slate-700 p-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 font-sans"></textarea>
+                        <div class="flex gap-2">
+                            <button onclick="publishBroadcast()" class="flex-1 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer transition flex items-center justify-center gap-1.5 shadow-md">
+                                <i data-lucide="send" class="w-4 h-4"></i>
+                                <span>Broadcast to Volunteers</span>
+                            </button>
+                            <button onclick="clearBroadcast()" class="px-4 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold cursor-pointer transition">
+                                Clear
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2: Mission Counter Calibration -->
+                <div class="bg-slate-900/90 p-6 rounded-3xl border border-slate-800 space-y-4 shadow-xl">
+                    <div class="flex items-center gap-2.5 text-emerald-400">
+                        <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
+                        <h3 class="text-sm font-extrabold text-white">Mission Counter Calibration</h3>
+                    </div>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        Calibrate baseline totals from verified physical paper logs and district coordination registers into PostgreSQL.
+                    </p>
+                    <div class="space-y-3 pt-1">
+                        <div>
+                            <label class="text-xs font-bold text-slate-300">Base Planted Offset (Paper Log Baseline)</label>
+                            <input type="number" id="input-baseline-offset" value="42844" class="w-full mt-1.5 rounded-2xl bg-slate-950 border border-slate-700 px-4 py-2.5 text-sm font-mono font-extrabold text-white focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <div>
+                            <label class="text-xs font-bold text-slate-300">Mission Target Goal</label>
+                            <input type="number" id="input-target-goal" value="100000" class="w-full mt-1.5 rounded-2xl bg-slate-950 border border-slate-700 px-4 py-2.5 text-sm font-mono font-extrabold text-white focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <button onclick="saveCounterCalibration()" class="w-full py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer transition flex items-center justify-center gap-1.5 shadow-md">
+                            <i data-lucide="check" class="w-4 h-4"></i>
+                            <span>Update Live Counter in PostgreSQL</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Card 3: Security Coordinator PIN -->
+                <div class="bg-slate-900/90 p-6 rounded-3xl border border-slate-800 space-y-4 shadow-xl">
+                    <div class="flex items-center gap-2.5 text-rose-400">
+                        <i data-lucide="key" class="w-5 h-5"></i>
+                        <h3 class="text-sm font-extrabold text-white">Coordinator Security PIN</h3>
+                    </div>
+                    <p class="text-xs text-slate-400">Change the security PIN required to unlock this admin dashboard.</p>
+                    <div class="space-y-3 pt-1">
+                        <input type="password" id="input-new-pin" maxlength="10" placeholder="New PIN (e.g. 1008)" class="w-full rounded-2xl bg-slate-950 border border-slate-700 px-4 py-2.5 text-sm font-mono text-white focus:outline-none focus:border-rose-400">
+                        <button onclick="updateAdminPin()" class="w-full py-2.5 rounded-2xl bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300 text-xs font-extrabold cursor-pointer transition">
+                            Save Security PIN
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== SECURITY PIN AUTH MODAL ==================== -->
+    <div id="modal-pin-auth" class="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-xl flex items-center justify-center p-4">
+        <div class="bg-slate-900 text-white rounded-3xl max-w-sm w-full p-6 sm:p-8 border border-slate-800 shadow-2xl space-y-5 text-center">
+            <div class="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-400 flex items-center justify-center mx-auto shadow-inner">
+                <i data-lucide="shield-alert" class="w-8 h-8"></i>
+            </div>
+            <div>
+                <h3 class="text-lg font-extrabold text-white">Coordinator Security Access</h3>
+                <p class="text-xs text-slate-400 mt-1">Sankalp 100K Administrative Command Center. Enter your 4-digit security PIN to unlock.</p>
+                <p class="text-[11px] text-amber-400/90 font-mono mt-1">(Default PIN: <strong>1008</strong>)</p>
+            </div>
+            <form onsubmit="handlePinSubmit(event)" class="space-y-4">
+                <input type="password" id="pin-input" maxlength="8" inputmode="numeric" placeholder="••••" class="w-full text-center tracking-[0.6em] text-2xl font-mono font-extrabold rounded-2xl bg-slate-950 border border-slate-700 px-4 py-3 text-white focus:outline-none focus:border-amber-400">
+                <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 text-xs font-extrabold uppercase tracking-wider shadow-lg shadow-amber-950/40 cursor-pointer transition">
+                    Unlock Command Center
+                </button>
+                <div class="pt-2">
+                    <a href="/" class="text-xs text-slate-400 hover:text-white transition">← Return to Public Volunteer App</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: INSPIRATIONAL TREE VALUE & PLEDGE POPUP ==================== -->
+    <div id="tree-pledge-modal" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-950/75 backdrop-blur-md transition-all duration-300 opacity-0 pointer-events-none" role="dialog" aria-modal="true" aria-labelledby="pledge-modal-title">
+        <div id="tree-pledge-card" class="relative w-full max-w-lg max-h-[90vh] flex flex-col bg-white rounded-3xl border border-slate-200/80 shadow-2xl overflow-hidden transform transition-all duration-300 scale-95">
+            
+            <!-- Modal Header -->
+            <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between shrink-0 bg-slate-50/80">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-xl bg-white p-0.5 border border-emerald-500/20 shadow-xs flex items-center justify-center shrink-0">
+                        <img src="icons/sankalp_logo.png" alt="Sankalp Logo" class="w-full h-full object-contain">
+                    </div>
+                    <div>
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/60 inline-block">
+                            🌿 पौधे का मूल्य • सद्वाक्य
+                        </span>
+                        <h2 id="pledge-modal-title" class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight leading-tight mt-0.5">
+                            एक वृक्ष के अनुपम अनुदान
+                        </h2>
+                    </div>
+                </div>
+                <button onclick="closeTreePledgeModal()" class="w-8 h-8 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-500 hover:text-slate-800 transition cursor-pointer" aria-label="Close">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Modal Scrollable Body -->
+            <div class="flex-1 overflow-y-auto px-4 sm:px-5 py-4 space-y-3.5 custom-scroll">
+                
+                <!-- 1. The Couplet (सद्वाक्य) -->
+                <div class="p-4 rounded-2xl bg-gradient-to-br from-emerald-50 via-white to-amber-50/60 border border-emerald-200/80 text-center shadow-2xs">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold uppercase tracking-wider mb-1.5">
+                        <i data-lucide="quote" class="w-3 h-3 text-amber-600"></i>
+                        <span>प्रेरक सद्वाक्य</span>
+                    </span>
+                    <p class="text-lg sm:text-xl font-black text-emerald-950 font-hindi leading-snug">
+                        “इनसे प्राणों के रिश्ते हैं,<br class="sm:hidden"> पेड़ नहीं फ़रिश्ते हैं।”
+                    </p>
+                </div>
+
+                <!-- 2. Primary Duty & Message (हमारा प्राथमिक कर्तव्य) -->
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-2.5">
+                    <div class="flex items-center gap-1.5 text-emerald-800 text-xs font-bold">
+                        <i data-lucide="heart-handshake" class="w-4 h-4 text-emerald-600"></i>
+                        <span>हमारा प्राथमिक कर्तव्य एवं संकल्प</span>
+                    </div>
+                    
+                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed font-hindi bg-white p-3 rounded-xl border-l-3 border-emerald-500 shadow-2xs">
+                        “पौधे लगाना महत्वपूर्ण, उससे भी महत्वपूर्ण उसे <strong class="text-emerald-700 font-bold">संरक्षण देना</strong>, <strong class="text-emerald-700 font-bold">बड़ा करना</strong> और यदि पौधा सूख जाए तो नया पौधा उसके स्थान पर लगाना <strong class="text-amber-700 font-bold">हमारा प्राथमिक कर्तव्य</strong> होना चाहिए।”
+                    </p>
+
+                    <!-- 3 Action Pills -->
+                    <div class="grid grid-cols-3 gap-1.5 text-center text-[11px] font-semibold text-slate-700 font-hindi">
+                        <div class="p-1.5 rounded-lg bg-white border border-slate-200/80 shadow-2xs flex items-center justify-center gap-1">
+                            <span>🌱</span> <span>पौधा लगाना</span>
+                        </div>
+                        <div class="p-1.5 rounded-lg bg-white border border-slate-200/80 shadow-2xs flex items-center justify-center gap-1">
+                            <span>🛡️</span> <span>संरक्षण व संवर्धन</span>
+                        </div>
+                        <div class="p-1.5 rounded-lg bg-white border border-slate-200/80 shadow-2xs flex items-center justify-center gap-1">
+                            <span>🔄</span> <span>पुनः रोपण</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Attached Poster: "एक वृक्ष के अनुपम अनुदान" & Breakdown -->
+                <div class="p-3.5 rounded-2xl bg-forest-950 text-white shadow-md space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-emerald-300">एक वृक्ष के अनुपम अनुदान</span>
+                        <span class="text-[10px] text-emerald-400/80 font-mono">५० वर्षों का योगदान</span>
+                    </div>
+
+                    <div class="flex gap-3 items-center">
+                        <!-- Poster Thumbnail (Tap to zoom) -->
+                        <div onclick="openLightbox('icons/tree_benefits_poster.jpg', 'एक वृक्ष के अनुपम अनुदान', '50 साल में एक पेड़ हमारे इतने काम आता है')" class="group relative rounded-xl overflow-hidden border border-emerald-500/30 cursor-pointer hover:scale-102 transition shrink-0 w-24 sm:w-28 bg-black shadow">
+                            <img src="icons/tree_benefits_poster.jpg" alt="एक वृक्ष के अनुपम अनुदान" class="w-full h-auto object-contain">
+                            <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition text-[10px] font-bold text-white">
+                                🔍 बड़ा देखें
+                            </div>
+                        </div>
+
+                        <!-- 4 Clean Valuation Highlights -->
+                        <div class="flex-1 grid grid-cols-2 gap-1.5 text-xs">
+                            <div class="p-2 rounded-xl bg-forest-900/80 border border-emerald-700/40">
+                                <span class="text-[10px] text-emerald-300 block">ऑक्सीजन उत्पादन</span>
+                                <span class="text-white font-extrabold text-xs sm:text-sm">₹ १७.५० लाख</span>
+                            </div>
+                            <div class="p-2 rounded-xl bg-forest-900/80 border border-emerald-700/40">
+                                <span class="text-[10px] text-cyan-300 block">पानी रीसाइक्लिंग</span>
+                                <span class="text-white font-extrabold text-xs sm:text-sm">₹ ४१.०० लाख</span>
+                            </div>
+                            <div class="p-2 rounded-xl bg-forest-900/80 border border-emerald-700/40">
+                                <span class="text-[10px] text-teal-300 block">प्रदूषण नियंत्रण</span>
+                                <span class="text-white font-extrabold text-xs sm:text-sm">₹ ३५.०० लाख</span>
+                            </div>
+                            <div class="p-2 rounded-xl bg-forest-900/80 border border-emerald-700/40">
+                                <span class="text-[10px] text-amber-300 block">कटाव रोक खर्च</span>
+                                <span class="text-white font-extrabold text-xs sm:text-sm">₹ १८.०० लाख</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-[11px] text-emerald-200/90 text-center font-medium bg-forest-900/50 py-1 px-2 rounded-lg border border-emerald-700/30">
+                        🌲 ३०० पेड़ मिलकर १ वयस्क व्यक्ति के जीवन भर के प्रदूषण को खत्म करते हैं।
+                    </div>
+
+                    <!-- Shrimad Bhagavata Mahapurana Verse -->
+                    <div class="text-[11px] text-amber-200/90 italic font-hindi pt-1 leading-relaxed border-t border-forest-800">
+                        “वनस्पतियों का जीवन श्रेष्ठ है, क्योंकि इनके द्वारा सब प्राणियों को सहारा मिलता है, उनका निर्वाह होता है।”
+                        <span class="block text-right font-bold text-amber-300 not-italic text-[10px] mt-0.5">— श्रीमद्भागवत महापुराण</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Modal Footer Actions -->
+            <div class="px-5 py-3 border-t border-slate-100 bg-slate-50/90 flex flex-col sm:flex-row items-center justify-between gap-2.5 shrink-0">
+                <label class="flex items-center gap-2 text-xs text-slate-500 cursor-pointer select-none">
+                    <input type="checkbox" id="chk-dont-show-pledge-again-admin" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300">
+                    <span>भविष्य में स्वतः न दिखाएं</span>
+                </label>
+                <button onclick="acceptTreePledge()" class="w-full sm:w-auto px-6 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow-md transition active:scale-95 cursor-pointer flex items-center justify-center gap-1.5">
+                    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-200"></i>
+                    <span>स्वीकार करें — आगे बढ़ें</span>
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ==================== PHOTO LIGHTBOX MODAL ==================== -->
+    <div id="modal-lightbox" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4" onclick="closeLightbox()">
+        <div class="bg-slate-900 rounded-3xl border border-slate-800 max-w-2xl w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+            <div class="relative bg-slate-950 flex items-center justify-center min-h-[300px] max-h-[70vh]">
+                <img id="lightbox-img" src="" alt="Sapling Photo" class="max-h-[70vh] w-auto object-contain">
+                <button onclick="closeLightbox()" class="absolute top-3 right-3 p-2 rounded-xl bg-slate-900/80 text-white hover:bg-slate-800 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-4 bg-slate-900 border-t border-slate-800 flex items-center justify-between text-xs">
+                <div>
+                    <div class="font-extrabold text-white text-sm" id="lightbox-title"></div>
+                    <div class="text-slate-400 font-mono text-[11px]" id="lightbox-sub"></div>
+                </div>
+                <a id="lightbox-direct-link" href="" target="_blank" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold flex items-center gap-1.5">
+                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                    <span>Open Raw File</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== HEALTH UPDATE MODAL ==================== -->
+    <div id="modal-health" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-slate-900 rounded-3xl border border-slate-800 max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-white">Update Plant Health Status</h3>
+                <button onclick="closeHealthModal()" class="text-slate-400 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="font-mono text-xs text-emerald-400 font-bold" id="health-plant-id"></div>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+                <button type="button" onclick="selectHealthChoice('Healthy')" id="btn-health-healthy" class="p-3 rounded-2xl border-2 border-emerald-500 bg-emerald-500/10 text-emerald-300 text-xs font-extrabold cursor-pointer">
+                    ✓ Thriving / Healthy
+                </button>
+                <button type="button" onclick="selectHealthChoice('Needs Care')" id="btn-health-care" class="p-3 rounded-2xl border-2 border-slate-700 bg-slate-950 text-slate-400 text-xs font-bold cursor-pointer">
+                    ⚠️ Needs Field Care
+                </button>
+            </div>
+            <div>
+                <label class="text-xs text-slate-400 font-bold">Field Observation Note</label>
+                <input type="text" id="input-health-note" placeholder="e.g., Watered, mulched, or tree guard reinforced." class="w-full mt-1 rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
+            </div>
+            <button onclick="submitHealthUpdate()" class="w-full py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer transition">
+                Save Health Status to PostgreSQL
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== EXACT PRASHASTI PATRA CERTIFICATE PREVIEW MODAL ==================== -->
+    <div id="modal-passport" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+        <div class="bg-white text-slate-900 rounded-3xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col my-auto">
+            <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+                <div class="flex items-center gap-2">
+                    <span class="text-base">📜</span>
+                    <h3 class="text-sm font-extrabold text-slate-900 font-hindi">डिजिटल प्रशस्ति पत्र पूर्वावलोकन (Certificate Audit)</h3>
+                </div>
+                <button onclick="closePassportModal()" class="w-8 h-8 rounded-xl hover:bg-slate-200 text-slate-500 flex items-center justify-center transition cursor-pointer">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="p-4 bg-slate-100/70 flex flex-col items-center justify-center">
+                <div class="w-full relative rounded-2xl overflow-hidden shadow-lg border border-amber-900/20 bg-amber-50 flex items-center justify-center">
+                    <img id="admin-cert-display-img" src="/icons/certificate_template.jpg" alt="प्रशस्ति पत्र" class="w-full h-auto block select-none">
+                    <canvas id="admin-cert-canvas" width="1024" height="571" class="hidden"></canvas>
+                </div>
+                <div id="passport-modal-content" class="hidden"></div>
+            </div>
+            <div class="px-5 py-3 bg-white border-t border-slate-100 flex items-center justify-between">
+                <button onclick="downloadAdminCertificate()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 transition cursor-pointer">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span>प्रमाणपत्र डाउनलोड करें (PNG)</span>
+                </button>
+                <button onclick="closePassportModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
+                    बंद करें
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Element -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+    <!-- ==================== SCRIPT ENGINE ==================== -->
+    <script>
+        // State Container
+        const state = {
+            plants: [],
+            stats: {},
+            config: {},
+            activeTab: 'audit',
+            selectedHealthChoice: 'Healthy',
+            activeHealthPlantId: null,
+            adminMap: null,
+            previewMap: null,
+            mapCircle: null,
+            mapMarkers: [],
+            isAuthorized: false
+        };
+
+        // URL Helpers
+        function getApiUrl(path) {
+            const override = localStorage.getItem('sankalp_api_url');
+            if (override) return override.replace(/\/+$/, '') + path;
+            return path;
+        }
+
+        function resolvePhotoUrl(photo) {
+            if (!photo) return '/uploads/sample_sapling.svg';
+            if (photo.startsWith('data:') || photo.startsWith('http://') || photo.startsWith('https://')) {
+                return photo;
+            }
+            if (photo.startsWith('/')) {
+                return getApiUrl(photo);
+            }
+            return getApiUrl('/' + photo);
+        }
+
+        // ==================== AUTHENTICATION ====================
+        function checkSessionAuth() {
+            const token = sessionStorage.getItem('sankalp_admin_auth');
+            if (token) {
+                state.isAuthorized = true;
+                document.getElementById('modal-pin-auth').classList.add('hidden');
+            } else {
+                state.isAuthorized = false;
+                document.getElementById('modal-pin-auth').classList.remove('hidden');
+                setTimeout(() => document.getElementById('pin-input')?.focus(), 200);
+            }
+        }
+
+        async function handlePinSubmit(e) {
+            e.preventDefault();
+            const pin = document.getElementById('pin-input').value.trim();
+            try {
+                const res = await fetch(getApiUrl('/api/admin/verify-pin'), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ pin })
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    sessionStorage.setItem('sankalp_admin_auth', data.token || 'auth_ok');
+                    state.isAuthorized = true;
+                    document.getElementById('modal-pin-auth').classList.add('hidden');
+                    showToast('Access Granted', 'Coordinator Command Center Unlocked', 'success');
+                    await refreshData();
+                } else {
+                    showToast('Access Denied', 'Invalid Coordinator Security PIN (Default: 1008)', 'error');
+                }
+            } catch (err) {
+                // Client fallback if network error
+                if (pin === '1008') {
+                    sessionStorage.setItem('sankalp_admin_auth', 'auth_fallback');
+                    state.isAuthorized = true;
+                    document.getElementById('modal-pin-auth').classList.add('hidden');
+                    showToast('Offline Access', 'Coordinator unlocked with demo PIN 1008');
+                    await refreshData();
+                } else {
+                    showToast('Error', 'Could not verify PIN', 'error');
+                }
+            }
+        }
+
+        function lockAdminSession() {
+            sessionStorage.removeItem('sankalp_admin_auth');
+            state.isAuthorized = false;
+            document.getElementById('pin-input').value = '';
+            document.getElementById('modal-pin-auth').classList.remove('hidden');
+            showToast('Session Locked', 'Command center secured.');
+        }
+
+        // ==================== DATA FETCHING & SYNCHRONIZATION ====================
+        async function refreshData() {
+            const refreshIcon = document.getElementById('icon-refresh');
+            if (refreshIcon) refreshIcon.classList.add('animate-spin');
+
+            try {
+                // 1. Fetch plants
+                const pRes = await fetch(getApiUrl('/api/plants'));
+                if (pRes.ok) {
+                    state.plants = await pRes.json();
+                }
+
+                // 2. Fetch stats
+                const sRes = await fetch(getApiUrl('/api/stats'));
+                if (sRes.ok) {
+                    state.stats = await sRes.json();
+                    updateKpis();
+                }
+
+                // 3. Fetch admin config
+                const cRes = await fetch(getApiUrl('/api/admin/config'));
+                if (cRes.ok) {
+                    state.config = await cRes.json();
+                    applyConfigToUI();
+                }
+
+                renderAuditTable();
+                renderAnalytics();
+                updateMaps();
+                lucide.createIcons();
+            } catch (err) {
+                console.error('Data fetch error:', err);
+                showToast('Notice', 'Using local cache or network is slow', 'warning');
+            } finally {
+                if (refreshIcon) refreshIcon.classList.remove('animate-spin');
+            }
+        }
+
+        function updateKpis() {
+            const s = state.stats;
+            const total = s.totalPlanted || 42853;
+            document.getElementById('kpi-total-planted').textContent = total.toLocaleString();
+            document.getElementById('kpi-target-pct').textContent = (s.progressPct || 42.85) + '%';
+            document.getElementById('kpi-progress-bar').style.width = (s.progressPct || 42.85) + '%';
+
+            document.getElementById('kpi-verified-count').textContent = (s.verifiedCount || state.plants.filter(p => p.auditState === 'Verified').length).toLocaleString();
+            document.getElementById('kpi-flagged-count').textContent = (s.flaggedCount || state.plants.filter(p => p.auditState === 'Flagged').length).toLocaleString();
+            document.getElementById('kpi-survival-rate').textContent = (s.survivalRate || 94.2) + '%';
+            document.getElementById('kpi-volunteers-count').textContent = (s.volunteersCount || 3129).toLocaleString();
+            document.getElementById('kpi-manual-count').textContent = (s.manualCount || state.plants.filter(p => p.captureMode === 'Manual').length).toLocaleString();
+        }
+
+        function applyConfigToUI() {
+            const c = state.config;
+            if (c.broadcast_msg) {
+                document.getElementById('broadcast-bar-text').textContent = c.broadcast_msg;
+                document.getElementById('live-broadcast-bar').classList.remove('hidden');
+                document.getElementById('input-broadcast-msg').value = c.broadcast_msg;
+            } else {
+                document.getElementById('live-broadcast-bar').classList.add('hidden');
+            }
+
+            if (c.geofence_lat) document.getElementById('cfg-center-lat').value = c.geofence_lat;
+            if (c.geofence_lng) document.getElementById('cfg-center-lng').value = c.geofence_lng;
+            if (c.geofence_radius_km) {
+                document.getElementById('cfg-radius-km').value = c.geofence_radius_km;
+                document.getElementById('val-radius-disp').textContent = c.geofence_radius_km + ' km';
+            }
+            if (c.base_planted_offset) document.getElementById('input-baseline-offset').value = c.base_planted_offset;
+            if (c.target_goal) document.getElementById('input-target-goal').value = c.target_goal;
+        }
+
+        // ==================== TAB NAVIGATION ====================
+        function switchAdminTab(tab) {
+            state.activeTab = tab;
+            const tabs = ['audit', 'map', 'geofence', 'analytics', 'broadcast'];
+            tabs.forEach(t => {
+                const panel = document.getElementById(`panel-${t}`);
+                const btn = document.getElementById(`tab-btn-${t}`);
+                if (t === tab) {
+                    panel?.classList.remove('hidden');
+                    btn?.classList.remove('bg-slate-900', 'text-slate-400', 'border-slate-800');
+                    btn?.classList.add('bg-emerald-600', 'text-white', 'shadow-sm');
+                } else {
+                    panel?.classList.add('hidden');
+                    btn?.classList.remove('bg-emerald-600', 'text-white', 'shadow-sm');
+                    btn?.classList.add('bg-slate-900', 'text-slate-400', 'border-slate-800');
+                }
+            });
+
+            if (tab === 'map') {
+                setTimeout(() => {
+                    initAdminMap();
+                    if (state.adminMap) state.adminMap.invalidateSize();
+                }, 100);
+            } else if (tab === 'geofence') {
+                setTimeout(() => {
+                    initGeofencePreviewMap();
+                    if (state.previewMap) state.previewMap.invalidateSize();
+                }, 100);
+            } else if (tab === 'analytics') {
+                renderAnalytics();
+            }
+            lucide.createIcons();
+        }
+
+        // ==================== TAB 1: AUDIT TABLE ====================
+        function renderAuditTable() {
+            const tbody = document.getElementById('audit-table-body');
+            const search = (document.getElementById('filter-search')?.value || '').toLowerCase();
+            const auditFilter = document.getElementById('filter-audit-status')?.value || 'ALL';
+            const healthFilter = document.getElementById('filter-health-status')?.value || 'ALL';
+
+            const filtered = state.plants.filter(p => {
+                const audit = p.auditState || 'Verified';
+                if (auditFilter !== 'ALL' && audit !== auditFilter) return false;
+                if (healthFilter !== 'ALL' && p.status !== healthFilter) return false;
+                if (!search) return true;
+                return p.id.toLowerCase().includes(search) ||
+                    p.planter.toLowerCase().includes(search) ||
+                    p.speciesKey.toLowerCase().includes(search) ||
+                    p.regionEn.toLowerCase().includes(search);
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="py-8 text-center text-slate-500">
+                            <i data-lucide="filter" class="w-8 h-8 mx-auto mb-2 opacity-40"></i>
+                            <div>No saplings match the current search or audit filters.</div>
+                        </td>
+                    </tr>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(p => {
+                const audit = p.auditState || 'Verified';
+                const isVerified = audit === 'Verified';
+                const auditBadge = isVerified
+                    ? `<span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 font-extrabold text-[10px] inline-flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Verified
+                       </span>`
+                    : `<span class="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 font-extrabold text-[10px] inline-flex items-center gap-1 animate-pulse">
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Flagged
+                       </span>`;
+
+                const healthBadge = p.status === 'Healthy'
+                    ? `<span class="px-2.5 py-1 rounded-full bg-forest-800/40 text-emerald-300 font-bold text-[10px]">Thriving</span>`
+                    : `<span class="px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300 font-bold text-[10px]">Needs Care</span>`;
+
+                const photoUrl = resolvePhotoUrl(p.photo);
+
+                return `
+                    <tr class="hover:bg-slate-800/50 transition">
+                        <td class="py-3.5 px-4">
+                            <div class="flex items-center gap-3">
+                                <button type="button" onclick="openLightbox('${photoUrl}', '${p.id} — ${p.speciesKey}', '${p.regionEn} • ${p.planter}')" class="group relative w-12 h-12 rounded-xl overflow-hidden border border-slate-700 bg-slate-950 shrink-0 cursor-pointer shadow-sm">
+                                    <img src="${photoUrl}" alt="${p.speciesKey}" class="w-full h-full object-cover group-hover:scale-110 transition">
+                                    <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition">
+                                        <i data-lucide="zoom-in" class="w-4 h-4 text-white"></i>
+                                    </div>
+                                </button>
+                                <div>
+                                    <div class="font-mono font-extrabold text-white text-xs">${p.id}</div>
+                                    <div class="text-[11px] text-slate-400 mt-0.5">${p.dateStr || 'Recent'}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <div class="font-extrabold text-slate-200 text-xs">${p.speciesKey} ${p.customSpecies ? `(${p.customSpecies})` : ''}</div>
+                            <div class="text-[11px] text-slate-400 flex items-center gap-1 mt-0.5">
+                                <i data-lucide="user" class="w-3 h-3 text-slate-500"></i>
+                                <span>${p.planter}</span>
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <div class="text-slate-200 text-xs">${p.zone || p.regionEn}</div>
+                            <div class="text-[11px] font-mono text-slate-400 mt-0.5 flex items-center gap-1.5">
+                                <span class="px-1.5 py-0.2 rounded bg-slate-800 text-[10px]">${p.captureMode || 'Auto GPS'}</span>
+                                <span>${p.lat.toFixed(4)}°, ${p.lng.toFixed(4)}°</span>
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-4">${healthBadge}</td>
+                        <td class="py-3.5 px-4">${auditBadge}</td>
+                        <td class="py-3.5 px-4 text-right space-x-1.5 whitespace-nowrap">
+                            ${isVerified 
+                                ? `<button onclick="setAuditState('${p.id}', 'Flagged')" class="px-2.5 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 font-bold border border-amber-500/30 transition cursor-pointer" title="Flag for field re-inspection">Flag</button>`
+                                : `<button onclick="setAuditState('${p.id}', 'Verified')" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 font-extrabold border border-emerald-500/40 transition cursor-pointer" title="Approve & Verify Authentic">Approve</button>`
+                            }
+                            <button onclick="openHealthModal('${p.id}')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold transition cursor-pointer" title="Update Tree Survival Health">Health</button>
+                            <button onclick="openPassportPreview('${p.id}')" class="px-2.5 py-1.5 rounded-xl bg-forest-900/60 hover:bg-forest-800 text-forest-200 font-bold border border-forest-700 transition cursor-pointer" title="Preview Green Passport">Pass</button>
+                            <button onclick="deletePlant('${p.id}')" class="p-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 transition cursor-pointer" title="Reject / Delete record">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5 inline"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        async function setAuditState(id, newState) {
+            try {
+                const res = await fetch(getApiUrl(`/api/plants/${id}/audit`), {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ auditState: newState })
+                });
+                if (res.ok) {
+                    const plant = state.plants.find(p => p.id === id);
+                    if (plant) plant.auditState = newState;
+                    showToast('Record Updated', `${id} marked as ${newState}.`, newState === 'Verified' ? 'success' : 'warning');
+                    renderAuditTable();
+                    updateKpis();
+                }
+            } catch (err) {
+                showToast('Error', 'Failed to update audit state in PostgreSQL', 'error');
+            }
+        }
+
+        async function bulkApproveFlagged() {
+            try {
+                const res = await fetch(getApiUrl('/api/plants/bulk-audit'), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ auditState: 'Verified', allFlagged: true })
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    state.plants.forEach(p => { if (p.auditState === 'Flagged') p.auditState = 'Verified'; });
+                    showToast('Bulk Approval Complete', `${data.updatedCount || 'All'} flagged records verified.`, 'success');
+                    renderAuditTable();
+                    updateKpis();
+                }
+            } catch (err) {
+                showToast('Error', 'Failed to execute bulk approval', 'error');
+            }
+        }
+
+        async function deletePlant(id) {
+            if (!confirm(`Are you sure you want to reject and permanently delete ${id} from PostgreSQL registry?`)) return;
+            try {
+                const res = await fetch(getApiUrl(`/api/plants/${id}`), { method: 'DELETE' });
+                if (res.ok) {
+                    state.plants = state.plants.filter(p => p.id !== id);
+                    showToast('Deleted', `${id} removed from PostgreSQL registry.`, 'warning');
+                    renderAuditTable();
+                    updateKpis();
+                    updateMaps();
+                }
+            } catch (err) {
+                showToast('Error', 'Failed to delete record', 'error');
+            }
+        }
+
+        // ==================== TAB 2: INTERACTIVE LEAFLET MAP ====================
+        function initAdminMap() {
+            if (state.adminMap) return;
+            const container = document.getElementById('admin-map');
+            if (!container) return;
+
+            state.adminMap = L.map('admin-map', {
+                center: [29.9835, 78.1872],
+                zoom: 12,
+                zoomControl: true
+            });
+
+            // Dark CartoGIS Tile Layer
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+                attribution: '&copy; CartoDB &copy; OpenStreetMap',
+                maxZoom: 19
+            }).addTo(state.adminMap);
+
+            updateAdminMapMarkers();
+        }
+
+        function updateAdminMapMarkers() {
+            if (!state.adminMap) return;
+            // Clear previous markers
+            state.mapMarkers.forEach(m => m.remove());
+            state.mapMarkers = [];
+
+            state.plants.forEach(p => {
+                const isVerified = (p.auditState || 'Verified') === 'Verified';
+                const color = isVerified ? '#10b981' : '#f59e0b';
+
+                const icon = L.divIcon({
+                    className: 'custom-admin-pin',
+                    html: `
+                        <div style="background-color: ${color}; width: 14px; height: 14px; border-radius: 9999px; border: 2px solid white; box-shadow: 0 0 10px ${color};"></div>
+                    `,
+                    iconSize: [14, 14],
+                    iconAnchor: [7, 7]
+                });
+
+                const photoUrl = resolvePhotoUrl(p.photo);
+                const marker = L.marker([p.lat, p.lng], { icon })
+                    .bindPopup(`
+                        <div class="text-slate-900 text-xs font-sans" style="min-width: 180px;">
+                            <img src="${photoUrl}" class="w-full h-24 object-cover rounded-lg mb-2">
+                            <div class="font-bold text-sm text-forest-900">${p.speciesKey}</div>
+                            <div class="font-mono text-[10px] text-slate-500">${p.id}</div>
+                            <div class="text-slate-600 mt-1">👤 ${p.planter}</div>
+                            <div class="text-slate-500 text-[10px]">📍 ${p.zone || p.regionEn}</div>
+                            <div class="mt-2 pt-1 border-t border-slate-200 flex justify-between items-center text-[11px]">
+                                <span class="font-bold ${isVerified ? 'text-emerald-700' : 'text-amber-700'}">${p.auditState || 'Verified'}</span>
+                                <button onclick="setAuditState('${p.id}', '${isVerified ? 'Flagged' : 'Verified'}')" class="px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold">${isVerified ? 'Flag' : 'Verify'}</button>
+                            </div>
+                        </div>
+                    `)
+                    .addTo(state.adminMap);
+
+                state.mapMarkers.push(marker);
+            });
+        }
+
+        function resetMapView() {
+            if (state.adminMap) state.adminMap.setView([29.9835, 78.1872], 12);
+        }
+
+        // ==================== TAB 3: GEOFENCE PREVIEW MAP ====================
+        function initGeofencePreviewMap() {
+            if (state.previewMap) return;
+            const container = document.getElementById('geofence-preview-map');
+            if (!container) return;
+
+            state.previewMap = L.map('geofence-preview-map', {
+                center: [29.9835, 78.1872],
+                zoom: 9
+            });
+
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+                maxZoom: 18
+            }).addTo(state.previewMap);
+
+            updateGeofenceCirclePreview();
+        }
+
+        function updateGeofenceCirclePreview() {
+            if (!state.previewMap) return;
+            const lat = parseFloat(document.getElementById('cfg-center-lat').value) || 29.9835;
+            const lng = parseFloat(document.getElementById('cfg-center-lng').value) || 78.1872;
+            const radiusKm = parseFloat(document.getElementById('cfg-radius-km').value) || 65;
+
+            if (state.mapCircle) state.mapCircle.remove();
+
+            state.mapCircle = L.circle([lat, lng], {
+                color: '#f59e0b',
+                fillColor: '#f59e0b',
+                fillOpacity: 0.12,
+                weight: 2,
+                dashArray: '6, 6',
+                radius: radiusKm * 1000
+            }).addTo(state.previewMap);
+
+            state.previewMap.setView([lat, lng]);
+        }
+
+        async function runLiveGeofenceScan() {
+            const centerLat = parseFloat(document.getElementById('cfg-center-lat').value) || 29.9835;
+            const centerLng = parseFloat(document.getElementById('cfg-center-lng').value) || 78.1872;
+            const radiusKm = parseFloat(document.getElementById('cfg-radius-km').value) || 65;
+            const flagManual = document.getElementById('cfg-flag-manual').checked;
+
+            try {
+                const res = await fetch(getApiUrl('/api/admin/geofence-scan'), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ centerLat, centerLng, radiusKm, flagManual })
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    document.getElementById('scan-last-run-lbl').textContent = `Scanned ${data.totalScanned} records at ${new Date().toLocaleTimeString()}`;
+                    document.getElementById('scan-results-box').innerHTML = `
+                        <div class="font-extrabold text-amber-400">Scan Complete: ${data.flaggedCount} Submission(s) Flagged for Review</div>
+                        <p class="text-slate-400 text-[11px]">Flagged records either exceeded the ${radiusKm}km boundary radius or were submitted via gallery uploads without GPS sensor locking.</p>
+                    `;
+                    showToast('Scan Complete', `${data.flaggedCount} anomaly records flagged.`, 'warning');
+                    await refreshData();
+                }
+            } catch (err) {
+                showToast('Error', 'Geofence scan failed', 'error');
+            }
+        }
+
+        async function saveGeofenceSettings() {
+            const geofence_lat = parseFloat(document.getElementById('cfg-center-lat').value);
+            const geofence_lng = parseFloat(document.getElementById('cfg-center-lng').value);
+            const geofence_radius_km = parseFloat(document.getElementById('cfg-radius-km').value);
+            const flag_manual_uploads = document.getElementById('cfg-flag-manual').checked ? 'true' : 'false';
+
+            try {
+                const res = await fetch(getApiUrl('/api/admin/config'), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ geofence_lat, geofence_lng, geofence_radius_km, flag_manual_uploads })
+                });
+                if (res.ok) {
+                    showToast('Policy Saved', 'Geofence guardrail parameters updated in PostgreSQL.', 'success');
+                }
+            } catch (err) {
+                showToast('Error', 'Failed to save configuration', 'error');
+            }
+        }
+
+        // ==================== TAB 4: ANALYTICS & CHARTS ====================
+        function renderAnalytics() {
+            const speciesMap = {};
+            const volunteerMap = {};
+            const regionMap = {};
+            const guardMap = {};
+
+            state.plants.forEach(p => {
+                speciesMap[p.speciesKey] = (speciesMap[p.speciesKey] || 0) + 1;
+                volunteerMap[p.planter] = (volunteerMap[p.planter] || 0) + 1;
+                const reg = p.regionEn || 'Haridwar';
+                regionMap[reg] = (regionMap[reg] || 0) + 1;
+                const gd = p.guardKey || 'Tree Guard';
+                guardMap[gd] = (guardMap[gd] || 0) + 1;
+            });
+
+            const total = state.plants.length || 1;
+
+            // 1. Species Breakdown Bars
+            const sBars = document.getElementById('analytics-species-bars');
+            sBars.innerHTML = Object.entries(speciesMap)
+                .sort((a, b) => b[1] - a[1])
+                .map(([sp, cnt]) => {
+                    const pct = Math.round((cnt / total) * 100);
+                    return `
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-xs font-bold">
+                                <span class="text-slate-200">${sp}</span>
+                                <span class="text-emerald-400 font-mono">${cnt} <span class="text-slate-500 font-normal">(${pct}%)</span></span>
+                            </div>
+                            <div class="w-full bg-slate-950 h-2 rounded-full overflow-hidden border border-slate-800">
+                                <div class="bg-gradient-to-r from-emerald-600 to-emerald-400 h-full rounded-full" style="width: ${pct}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+            // 2. Volunteers Leaderboard
+            const vList = document.getElementById('analytics-volunteers-list');
+            vList.innerHTML = Object.entries(volunteerMap)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 7)
+                .map(([name, cnt], idx) => {
+                    const badge = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+                    return `
+                        <div class="py-2.5 flex items-center justify-between text-xs">
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-amber-400 font-mono w-6">${badge}</span>
+                                <span class="font-extrabold text-slate-200">${name}</span>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-xl bg-slate-950 border border-slate-800 font-mono font-bold text-emerald-400">
+                                ${cnt} Saplings
+                            </span>
+                        </div>
+                    `;
+                }).join('');
+
+            // 3. Region Distribution
+            const rBars = document.getElementById('analytics-regions-bars');
+            rBars.innerHTML = Object.entries(regionMap)
+                .sort((a, b) => b[1] - a[1])
+                .map(([reg, cnt]) => {
+                    const pct = Math.round((cnt / total) * 100);
+                    return `
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-xs font-bold">
+                                <span class="text-slate-200 truncate">${reg}</span>
+                                <span class="text-indigo-400 font-mono">${cnt} (${pct}%)</span>
+                            </div>
+                            <div class="w-full bg-slate-950 h-2 rounded-full overflow-hidden border border-slate-800">
+                                <div class="bg-gradient-to-r from-indigo-600 to-indigo-400 h-full rounded-full" style="width: ${pct}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+            // 4. Tree Guard Types
+            const gBars = document.getElementById('analytics-guards-bars');
+            gBars.innerHTML = Object.entries(guardMap)
+                .map(([gd, cnt]) => {
+                    const pct = Math.round((cnt / total) * 100);
+                    return `
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-xs font-bold">
+                                <span class="text-slate-200">${gd}</span>
+                                <span class="text-purple-400 font-mono">${cnt} (${pct}%)</span>
+                            </div>
+                            <div class="w-full bg-slate-950 h-2 rounded-full overflow-hidden border border-slate-800">
+                                <div class="bg-gradient-to-r from-purple-600 to-purple-400 h-full rounded-full" style="width: ${pct}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+        }
+
+        // ==================== TAB 5: BROADCAST & CALIBRATION ====================
+        async function publishBroadcast() {
+            const msg = document.getElementById('input-broadcast-msg').value.trim();
+            if (!msg) {
+                showToast('Warning', 'Enter an announcement message to broadcast', 'warning');
+                return;
+            }
+            try {
+                const res = await fetch(getApiUrl('/api/admin/config'), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ broadcast_msg: msg })
+                });
+                if (res.ok) {
+                    document.getElementById('broadcast-bar-text').textContent = msg;
+                    document.getElementById('live-broadcast-bar').classList.remove('hidden');
+                    showToast('Broadcast Published', 'Headline pushed to all volunteer devices in real-time.', 'success');
+                }
+            } catch (err) {
+                showToast('Error', 'Failed to publish broadcast', 'error');
+            }
+        }
+
+        async function clearBroadcast() {
+            try {
+                const res = await fetch(getApiUrl('/api/admin/config'), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ broadcast_msg: '' })
+                });
+                if (res.ok) {
+                    document.getElementById('live-broadcast-bar').classList.add('hidden');
+                    document.getElementById('input-broadcast-msg').value = '';
+                    showToast('Broadcast Dismissed', 'Banner removed from volunteer screens.');
+                }
+            } catch (err) {
+                showToast('Error', 'Failed to clear broadcast', 'error');
+            }
+        }
+
+        async function saveCounterCalibration() {
+            const base_planted_offset = parseInt(document.getElementById('input-baseline-offset').value, 10);
+            const target_goal = parseInt(document.getElementById('input-target-goal').value, 10);
+
+            try {
+                const res = await fetch(getApiUrl('/api/admin/config'), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ base_planted_offset, target_goal })
+                });
+                if (res.ok) {
+                    showToast('Counter Calibrated', 'Live counter baseline updated in PostgreSQL.', 'success');
+                    await refreshData();
+                }
+            } catch (err) {
+                showToast('Error', 'Failed to calibrate counter', 'error');
+            }
+        }
+
+        async function updateAdminPin() {
+            const newPin = document.getElementById('input-new-pin').value.trim();
+            if (!newPin || newPin.length < 4) {
+                showToast('Validation Error', 'PIN must be at least 4 digits.', 'warning');
+                return;
+            }
+            try {
+                const res = await fetch(getApiUrl('/api/admin/config'), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ admin_pin: newPin })
+                });
+                if (res.ok) {
+                    document.getElementById('input-new-pin').value = '';
+                    showToast('PIN Updated', 'Coordinator security PIN updated successfully.', 'success');
+                }
+            } catch (err) {
+                showToast('Error', 'Failed to update PIN', 'error');
+            }
+        }
+
+        // ==================== CSV EXPORT ====================
+        function downloadCSVExport() {
+            window.location.href = getApiUrl('/api/admin/export-csv');
+            showToast('Export Initiated', 'Downloading complete PostgreSQL plantation registry CSV.', 'success');
+        }
+
+        // ==================== MODALS & LIGHTBOX ====================
+        function openLightbox(url, title, subtitle) {
+            document.getElementById('lightbox-img').src = url;
+            document.getElementById('lightbox-title').textContent = title;
+            document.getElementById('lightbox-sub').textContent = subtitle;
+            document.getElementById('lightbox-direct-link').href = url;
+            document.getElementById('modal-lightbox').classList.remove('hidden');
+        }
+
+        function closeLightbox() {
+            document.getElementById('modal-lightbox').classList.add('hidden');
+        }
+
+        function openHealthModal(id) {
+            state.activeHealthPlantId = id;
+            const plant = state.plants.find(p => p.id === id);
+            document.getElementById('health-plant-id').textContent = id;
+            selectHealthChoice(plant?.status || 'Healthy');
+            document.getElementById('input-health-note').value = plant?.note || '';
+            document.getElementById('modal-health').classList.remove('hidden');
+        }
+
+        function closeHealthModal() {
+            document.getElementById('modal-health').classList.add('hidden');
+        }
+
+        function selectHealthChoice(choice) {
+            state.selectedHealthChoice = choice;
+            const btnHealthy = document.getElementById('btn-health-healthy');
+            const btnCare = document.getElementById('btn-health-care');
+            if (choice === 'Healthy') {
+                btnHealthy.className = 'p-3 rounded-2xl border-2 border-emerald-500 bg-emerald-500/10 text-emerald-300 text-xs font-extrabold cursor-pointer';
+                btnCare.className = 'p-3 rounded-2xl border-2 border-slate-700 bg-slate-950 text-slate-400 text-xs font-bold cursor-pointer';
+            } else {
+                btnCare.className = 'p-3 rounded-2xl border-2 border-amber-500 bg-amber-500/10 text-amber-300 text-xs font-extrabold cursor-pointer';
+                btnHealthy.className = 'p-3 rounded-2xl border-2 border-slate-700 bg-slate-950 text-slate-400 text-xs font-bold cursor-pointer';
+            }
+        }
+
+        async function submitHealthUpdate() {
+            const id = state.activeHealthPlantId;
+            const status = state.selectedHealthChoice;
+            const note = document.getElementById('input-health-note').value.trim();
+
+            try {
+                const res = await fetch(getApiUrl(`/api/plants/${id}/health`), {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status, note })
+                });
+                if (res.ok) {
+                    const plant = state.plants.find(p => p.id === id);
+                    if (plant) {
+                        plant.status = status;
+                        plant.note = note;
+                    }
+                    closeHealthModal();
+                    renderAuditTable();
+                    updateKpis();
+                    showToast('Health Saved', `${id} marked as ${status}.`, 'success');
+                }
+            } catch (err) {
+                showToast('Error', 'Failed to update health status', 'error');
+            }
+        }
+
+        function openPassportPreview(id) {
+            const plant = state.plants.find(p => p.id === id);
+            if (!plant) return;
+            state.activeAdminCertId = id;
+
+            const renderAndDisplay = () => {
+                const canvas = document.getElementById('admin-cert-canvas') || document.createElement('canvas');
+                canvas.width = 1024;
+                canvas.height = 571;
+                const ctx = canvas.getContext('2d');
+
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.onload = () => {
+                    ctx.drawImage(img, 0, 0, 1024, 571);
+
+                    const planterName = plant.planter || 'सम्मानित वृक्ष मित्र';
+                    const dateStr = plant.dateStr || new Date().toLocaleDateString('hi-IN');
+                    
+                    // Extract clean place: Never write 'GPS' or 'फील्ड क्षेत्र', just the pure place name
+                    let cleanPlace = (plant.zone || '').replace(/GPS\s*(फील्ड\s*क्षेत्र|Field\s*Zone)?/gi, '').trim();
+                    if (plant.planterAddress) {
+                        cleanPlace = cleanPlace ? `${cleanPlace}, ${plant.planterAddress}` : plant.planterAddress;
+                    }
+                    if (!cleanPlace) {
+                        cleanPlace = plant.regionHi || plant.regionEn || 'उत्तराखंड';
+                    }
+                    cleanPlace = cleanPlace.replace(/^[,\s]+|[,\s]+$/g, '');
+                    if (cleanPlace.length > 28) {
+                        cleanPlace = cleanPlace.substring(0, 26) + '...';
+                    }
+
+                    const issueDate = new Date().toLocaleDateString('hi-IN');
+                    const guardianStr = plant.guardianName || plant.guardKey || 'संयोजक, संकल्प';
+
+                    // Format Plant ID for the Left QR Box (#HG98765 style)
+                    const rawId = String(plant.id || 'SNK-042852');
+                    const idSuffix = rawId.includes('-') ? rawId.split('-').pop() : rawId;
+                    const displayId = '#HG' + idSuffix;
+
+                    // 1. Plant ID inside Left QR Card: Clear placeholder area (#HG98765) cleanly & draw dynamic ID
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(90, 368, 145, 27);
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'alphabetic';
+                    ctx.fillStyle = '#1e293b';
+                    ctx.font = 'bold 15px "Noto Sans Devanagari", "Plus Jakarta Sans", monospace';
+                    ctx.fillText(displayId, 163, 388);
+
+                    // 2. Recipient Name: Sits on dotted line at y=291 (center x=512, baseline y=285)
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'alphabetic';
+                    ctx.fillStyle = '#14532d';
+                    ctx.font = 'bold 24px "Noto Serif Devanagari", "Plus Jakarta Sans", serif';
+                    ctx.fillText(planterName, 512, 285);
+
+                    // 3. Plantation Date: Sits on dotted line next to "वृक्षारोपण तिथि:" at x=536, baseline y=431 (line y=434)
+                    ctx.textAlign = 'left';
+                    ctx.textBaseline = 'alphabetic';
+                    ctx.fillStyle = '#0f172a';
+                    ctx.font = 'bold 14px "Noto Sans Devanagari", "Plus Jakarta Sans", sans-serif';
+                    ctx.fillText(dateStr, 536, 431);
+
+                    // 4. Location: Sits on dotted line next to "स्थान:" at x=466, baseline y=457 (line y=460)
+                    let certPlace = cleanPlace;
+                    if (certPlace.length > 25) {
+                        certPlace = certPlace.substring(0, 23) + '...';
+                    }
+                    ctx.fillText(certPlace, 466, 457);
+
+                    // 5. Signature (Left): Sits on dotted line next to "हस्ताक्षर:" at center x=366, baseline y=517 (line y=520)
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'alphabetic';
+                    ctx.font = 'bold 13px "Noto Sans Devanagari", "Plus Jakarta Sans", sans-serif';
+                    ctx.fillText(guardianStr, 366, 517);
+
+                    // 6. Issue Date (Right): Sits on dotted line next to "दिनांक:" at center x=700, baseline y=517 (line y=520)
+                    ctx.fillText(issueDate, 700, 517);
+
+                    const dataUrl = canvas.toDataURL('image/png', 0.95);
+                    const displayImg = document.getElementById('admin-cert-display-img');
+                    if (displayImg) displayImg.src = dataUrl;
+                    state.activeAdminCertDataUrl = dataUrl;
+                };
+                img.src = '/icons/certificate_template.jpg';
+            };
+
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(renderAndDisplay);
+            } else {
+                renderAndDisplay();
+            }
+
+            document.getElementById('modal-passport').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function downloadAdminCertificate() {
+            if (!state.activeAdminCertDataUrl && !state.activeAdminCertId) return;
+            const a = document.createElement('a');
+            a.href = state.activeAdminCertDataUrl;
+            a.download = `Sankalp_Prashasti_Patra_${state.activeAdminCertId || 'Certificate'}.png`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            showToast('प्रमाणपत्र डाउनलोड हो गया! 📜', 'फाइल डिवाइस में सुरक्षित हो गई है।');
+        }
+
+        function closePassportModal() {
+            document.getElementById('modal-passport').classList.add('hidden');
+        }
+
+        function updateMaps() {
+            updateAdminMapMarkers();
+            updateGeofenceCirclePreview();
+        }
+
+        // ==================== TOAST NOTIFICATIONS ====================
+        function showToast(title, msg, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const borderCol = type === 'success' ? 'border-emerald-500/40 text-emerald-300' : type === 'warning' ? 'border-amber-500/40 text-amber-300' : type === 'error' ? 'border-rose-500/40 text-rose-300' : 'border-slate-700 text-slate-200';
+            toast.className = `p-3 rounded-2xl bg-slate-900/95 backdrop-blur-md border ${borderCol} shadow-2xl transition-all duration-300 transform translate-y-2 text-xs`;
+            toast.innerHTML = `
+                <div class="font-extrabold">${title}</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">${msg}</div>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        // ==================== TREE PLEDGE & INSPIRATIONAL POPUP ENGINE ====================
+        function openTreePledgeModal() {
+            const modal = document.getElementById('tree-pledge-modal');
+            const card = document.getElementById('tree-pledge-card');
+            if (!modal || !card) return;
+
+            modal.classList.remove('pointer-events-none', 'opacity-0');
+            modal.classList.add('opacity-100');
+            card.classList.remove('scale-95');
+            card.classList.add('scale-100');
+            lucide.createIcons();
+        }
+
+        function closeTreePledgeModal() {
+            const modal = document.getElementById('tree-pledge-modal');
+            const card = document.getElementById('tree-pledge-card');
+            if (!modal || !card) return;
+
+            modal.classList.remove('opacity-100');
+            modal.classList.add('opacity-0');
+            card.classList.remove('scale-100');
+            card.classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('pointer-events-none');
+            }, 280);
+        }
+
+        function acceptTreePledge() {
+            const chk = document.getElementById('chk-dont-show-pledge-again-admin');
+            if (chk && chk.checked) {
+                localStorage.setItem('sankalp_dismiss_pledge_popup_admin', 'true');
+            }
+            closeTreePledgeModal();
+            showToast('सद्वाक्य संकल्प', 'पेड़ नहीं फ़रिश्ते हैं — संरक्षण ही हमारा कर्तव्य है।', 'success');
+        }
+
+        function checkAndShowTreePledgePopup() {
+            const dismissed = localStorage.getItem('sankalp_dismiss_pledge_popup_admin');
+            if (dismissed !== 'true') {
+                setTimeout(() => {
+                    openTreePledgeModal();
+                }, 500);
+            }
+        }
+
+        // Initialize on Load
+        window.addEventListener('DOMContentLoaded', async () => {
+            checkSessionAuth();
+            if (state.isAuthorized) {
+                await refreshData();
+            }
+            lucide.createIcons();
+
+            // Auto-trigger inspirational pledge popup when admin opens
+            checkAndShowTreePledgePopup();
+        });
+    </script>
+</body>
+</html>

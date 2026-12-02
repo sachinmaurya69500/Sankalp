@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+node_modules/
+__pycache__/
+*.pyc
+.vercel/
+*.apk
+uploads/*
+!uploads/.gitkeep
+flask_backend/sankalp.db
+*.log
