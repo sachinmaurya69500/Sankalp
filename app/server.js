@@ -72,7 +72,10 @@ const getSessionUser = async (token) => {
 };
 
 // Local persistent uploads directory
-const UPLOADS_DIR = path.join(__dirname, 'public', 'uploads');
+// Vercel's deployed filesystem is read-only; /tmp is the only writable area.
+const UPLOADS_DIR = process.env.VERCEL
+  ? path.join('/tmp', 'sankalp-uploads')
+  : path.join(__dirname, 'public', 'uploads');
 if (!fs.existsSync(UPLOADS_DIR)) {
   fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 }
